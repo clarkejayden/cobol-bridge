@@ -14,6 +14,7 @@ from cobol_bridge.llm.base import GenerationParams, LLMError
 from cobol_bridge.llm.ollama import OllamaProvider
 from cobol_bridge.llm.prompts import PROMPT_VARIANTS
 from cobol_bridge.pipeline.loop import PipelineConfig, RunRecord, translate_program
+from cobol_bridge.report.failures import failures, render_table
 from cobol_bridge.report.render import corpus_of, render_html, render_markdown, select_runs
 from cobol_bridge.report.store import append_record, read_records
 from cobol_bridge.sandbox.toolchain import ToolchainError, find_toolchain, tool_versions
@@ -266,6 +267,25 @@ def report(
     if not wrote:
         _echo("no matching runs")
         raise typer.Exit(1)
+
+
+@app.command("failures")
+def failure_report(
+    results: ResultsOpt = DEFAULT_RESULTS,
+    corpus: Annotated[str, typer.Option(help="Which corpus: corpus or corpus/batch.")] = "corpus",
+    final_only: Annotated[
+        bool, typer.Option(help="Count only each program's last attempt.")
+    ] = False,
+) -> None:
+    """Tally failed attempts by category (latest run per model and configuration)."""
+    records = [r for r in read_records(results) if corpus_of(r) == corpus]
+    artifacts = results.parent / "artifacts"
+    runs = select_runs(records, artifacts=artifacts)
+    if not runs:
+        _echo(f"no runs for {corpus}")
+        raise typer.Exit(1)
+    columns = [(f"`{s.model}`<br>{s.config}", failures(s.records, artifacts)) for s in runs]
+    typer.echo(render_table(columns, final_only=final_only))
 
 
 def summary_table(records: list[dict[str, Any]]) -> str:
