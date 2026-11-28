@@ -8,8 +8,10 @@ including GnuCOBOL's own way of displaying unedited numeric fields.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 
 from cobol_bridge.inputs.picparse import Field
+from cobol_bridge.inputs.programio import ProgramIO
 from cobol_bridge.runtime import pic_java
 
 SYSTEM = (
@@ -18,10 +20,7 @@ SYSTEM = (
     "compared byte for byte with the original COBOL program, so exact formatting matters."
 )
 
-TRANSLATION_RULES = """\
-Rules for the Java program:
-1. One file: `public class Main` with `public static void main(String[] args)`, no package,
-   Java 21 standard library only. Return it in a single ```java code block.
+RULE_2_STDIN = """\
 2. Input: read ONE line from standard input, treating a missing line as empty:
        String line = new java.io.BufferedReader(
            new java.io.InputStreamReader(System.in)).readLine();
@@ -30,7 +29,32 @@ Rules for the Java program:
    use (java.math.BigDecimal, java.math.RoundingMode, ...).
    Numeric input digits carry an implied decimal point at V (e.g. PIC 9(3)V99 "01234"
    is 12.34). A SIGN LEADING SEPARATE field starts with '+' or '-'.
-3. Money and every field with V, COMP-3 or decimals: use java.math.BigDecimal with an
+"""
+
+RULE_2_FILES = """\
+2. Files: each SELECT ... ASSIGN TO "NAME" is a text file called NAME in the current
+   directory (java.nio.file.Path.of("NAME")), LINE SEQUENTIAL: one record per line.
+   Declare `main` with `throws Exception` and import every class you use
+   (java.math.BigDecimal, java.nio.file.Files, ...).
+   - Input files: read line by line; pad each line on the right with spaces to the
+     record length and slice fields by the offsets given below. READ ... AT END runs
+     when no line is left. An input file may be empty.
+   - Output files: OPEN OUTPUT creates the file even if nothing is written; each WRITE
+     writes the record's text followed by "\\n" (WRITE rec FROM item writes item).
+     Close every file before the program ends.
+   - If the program ACCEPTs a record, also read ONE line from standard input:
+       String line = new java.io.BufferedReader(
+           new java.io.InputStreamReader(System.in)).readLine();
+     treating a missing line as empty and padding it to the record length.
+   Numeric input digits carry an implied decimal point at V (e.g. PIC 9(3)V99 "01234"
+   is 12.34). A SIGN LEADING SEPARATE field starts with '+' or '-'.
+"""
+
+_RULES_TEMPLATE = """\
+Rules for the Java program:
+1. One file: `public class Main` with `public static void main(String[] args)`, no package,
+   Java 21 standard library only. Return it in a single ```java code block.
+{rule2}3. Money and every field with V, COMP-3 or decimals: use java.math.BigDecimal with an
    explicit scale equal to the COBOL field's decimal places. NEVER use double, float,
    floating-point literals such as 1.5 or Math.pow/round: write new BigDecimal("1.5").
    This is checked automatically and the translation is rejected if violated.
@@ -53,6 +77,9 @@ Rules for the Java program:
      PIC 9(3)V99 value 5.5 -> "005.50"; PIC S9(3)V99 COMP-3 value 5.5 -> "+005.50".
 7. STOP RUN ends the program normally with exit code 0. Do not print anything extra.
 """
+
+TRANSLATION_RULES = _RULES_TEMPLATE.format(rule2=RULE_2_STDIN)
+FILE_TRANSLATION_RULES = _RULES_TEMPLATE.format(rule2=RULE_2_FILES)
 
 # (PIC, COBOL literal moved into the field, exact GnuCOBOL DISPLAY output).
 # tests/test_prompts.py compiles these with cobc and checks every output, so the
@@ -119,11 +146,11 @@ HELPER_RULES = """\
 PROMPT_VARIANTS = ("base", "examples", "helpers")
 
 
-def translation_rules(variant: str = "base") -> str:
+def translation_rules(variant: str = "base", files: bool = False) -> str:
     if variant not in PROMPT_VARIANTS:
         raise ValueError(f"unknown prompt variant {variant!r}")
     extra = {"base": "", "examples": format_examples(), "helpers": HELPER_RULES}[variant]
-    return TRANSLATION_RULES + extra
+    return (FILE_TRANSLATION_RULES if files else TRANSLATION_RULES) + extra
 
 
 def support_files(variant: str) -> dict[str, str]:
@@ -150,22 +177,56 @@ def describe_record(record_name: str, fields: list[Field]) -> str:
     return "\n".join(rows)
 
 
-def explain(source: str) -> str:
+def _copybook_blocks(copybooks: Sequence[tuple[str, str]]) -> str:
+    return "".join(
+        f"\n\nCopybook {name} (included by COPY {name}):\n```cobol\n{text.rstrip()}\n```"
+        for name, text in copybooks
+    )
+
+
+def explain(source: str, copybooks: Sequence[tuple[str, str]] = ()) -> str:
     return (
         "Explain what this COBOL program does, in plain English, for an engineer who will "
         "port it. Cover: the data layout (input record, working fields and their types), "
         "the business logic step by step, and exactly what it prints. Be concise "
-        "(under 300 words).\n\n```cobol\n" + source + "\n```"
+        "(under 300 words).\n\n```cobol\n" + source + "\n```" + _copybook_blocks(copybooks)
     )
 
 
-def translate(source: str, explanation: str, record: str, variant: str = "base") -> str:
+def translate(
+    source: str,
+    explanation: str,
+    record: str,
+    variant: str = "base",
+    copybooks: Sequence[tuple[str, str]] = (),
+    files: bool = False,
+) -> str:
     return (
         "Translate this COBOL program into Java 21.\n\n"
-        f"```cobol\n{source}\n```\n\n"
+        f"```cobol\n{source}\n```{_copybook_blocks(copybooks)}\n\n"
         f"What the program does:\n{explanation.strip()}\n\n"
-        f"{record}\n\n{translation_rules(variant)}"
+        f"{record}\n\n{translation_rules(variant, files)}"
     )
+
+
+def describe_io(io: ProgramIO) -> str:
+    """The stdin record (if any) and each input file's layout, for a file program."""
+    parts: list[str] = []
+    if io.stdin_record is not None:
+        parts.append(describe_record(*io.stdin_record))
+    for spec in io.inputs:
+        table = describe_record(spec.record, list(spec.fields)).splitlines()
+        table[0] = (
+            f"Input file {spec.assign} (SELECT {spec.select}, record {spec.record}), "
+            "one record per line:"
+        )
+        parts.append("\n".join(table))
+    for spec in io.outputs:
+        parts.append(
+            f"Output file {spec.assign} (SELECT {spec.select}, record {spec.record}): "
+            "the program writes it."
+        )
+    return "\n\n".join(parts)
 
 
 def repair(request: str, previous: str, feedback: str) -> str:
@@ -203,22 +264,24 @@ def repair_static(violations: list[str]) -> str:
     )
 
 
-def repair_mismatch(record: bytes, diff: str, passed: int, total: int) -> str:
-    shown = record.decode(errors="replace").rstrip("\n")
+def repair_mismatch(shown: str, diff: str, passed: int, total: int, files: bool = False) -> str:
+    what = "input (record lines as they appear in each file)" if files else "input record"
     return (
         f"The Java program compiled but its output differs from COBOL on {total - passed} of "
-        f"{total} test inputs. For this input record:\n```\n{shown}\n```\n"
-        "the difference is (lines starting '-' are the COBOL output, '+' are yours):\n"
+        f"{total} test inputs. For this {what}:\n```\n{shown}\n```\n"
+        "the difference is (lines starting '-' are the COBOL output, '+' are yours"
+        + ("; '=== NAME ===' starts the contents of output file NAME" if files else "")
+        + "):\n"
         f"```diff\n{diff}\n```\n"
         "Find the cause, fix it, and return the complete corrected program in one "
         "```java block."
     )
 
 
-def repair_runtime(record: bytes, detail: str) -> str:
-    shown = record.decode(errors="replace").rstrip("\n")
+def repair_runtime(shown: str, detail: str, files: bool = False) -> str:
+    what = "input" if files else "input record"
     return (
-        f"The Java program failed at run time for this input record:\n```\n{shown}\n```\n"
+        f"The Java program failed at run time for this {what}:\n```\n{shown}\n```\n"
         f"```\n{detail}\n```\n"
         "Fix it and return the complete corrected program in one ```java block."
     )

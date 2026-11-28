@@ -14,7 +14,7 @@ from cobol_bridge.llm.base import GenerationParams, LLMError
 from cobol_bridge.llm.ollama import OllamaProvider
 from cobol_bridge.llm.prompts import PROMPT_VARIANTS
 from cobol_bridge.pipeline.loop import PipelineConfig, RunRecord, translate_program
-from cobol_bridge.report.render import render_html, render_markdown, select_runs
+from cobol_bridge.report.render import corpus_of, render_html, render_markdown, select_runs
 from cobol_bridge.report.store import append_record, read_records
 from cobol_bridge.sandbox.toolchain import ToolchainError, find_toolchain, tool_versions
 
@@ -120,6 +120,15 @@ def _config(
     )
 
 
+def _corpus_name(directory: Path) -> str:
+    """The corpus directory relative to the working directory (e.g. corpus/batch)."""
+    resolved = directory.resolve()
+    try:
+        return resolved.relative_to(Path.cwd().resolve()).as_posix()
+    except ValueError:
+        return resolved.as_posix()
+
+
 def _save(rec: RunRecord, results: Path, versions: dict[str, str], commit: str) -> None:
     data = rec.to_json()
     data["toolchain"] = versions
@@ -159,6 +168,7 @@ def translate(
         prompt_variant,
     )
     rec = translate_program(program, provider, tc, cfg, run_id=run_id, log=_echo)
+    rec.corpus = _corpus_name(program.parent)
     _save(rec, results, versions, _git_commit())
     status = "PASS" if rec.passed else "FAIL"
     typer.echo(
@@ -212,6 +222,7 @@ def evaluate(
         except LLMError as exc:
             _echo(f"{path.stem}: LLM error: {exc}")
             raise typer.Exit(2) from exc
+        rec.corpus = _corpus_name(corpus_dir)
         _save(rec, results, versions, commit)
         records.append(rec.to_json())
     typer.echo(summary_table(records))
@@ -235,17 +246,26 @@ def report(
     if not records:
         _echo(f"no results in {results}")
         raise typer.Exit(1)
-    runs = select_runs(records, run_id, artifacts=results.parent / "artifacts")
-    if not runs:
-        _echo("no matching runs")
-        raise typer.Exit(1)
     target = out_dir or results.parent
     target.mkdir(parents=True, exist_ok=True)
-    markdown = render_markdown(runs)
-    (target / "report.md").write_text(markdown, encoding="utf-8")
-    (target / "report.html").write_text(render_html(runs), encoding="utf-8")
-    typer.echo(markdown)
-    _echo(f"wrote {target / 'report.md'} and {target / 'report.html'}")
+    corpora = sorted({corpus_of(r) for r in records}, key=lambda c: (c != "corpus", c))
+    wrote = 0
+    for corpus in corpora:
+        subset = [r for r in records if corpus_of(r) == corpus]
+        runs = select_runs(subset, run_id, artifacts=results.parent / "artifacts")
+        if not runs:
+            continue
+        # report.md for the main corpus, report-batch.md for corpus/batch, ...
+        stem = "report" if corpus == "corpus" else "report-" + corpus.split("/")[-1]
+        markdown = render_markdown(runs, corpus)
+        (target / f"{stem}.md").write_text(markdown, encoding="utf-8")
+        (target / f"{stem}.html").write_text(render_html(runs, corpus), encoding="utf-8")
+        typer.echo(markdown)
+        _echo(f"wrote {target / stem}.md and {target / stem}.html")
+        wrote += 1
+    if not wrote:
+        _echo("no matching runs")
+        raise typer.Exit(1)
 
 
 def summary_table(records: list[dict[str, Any]]) -> str:

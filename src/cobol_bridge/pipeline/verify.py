@@ -4,22 +4,30 @@ The COBOL program is the oracle. Its outputs are computed once per program
 (the *baseline*); any case on which COBOL itself fails is dropped and counted
 rather than scored. A Java translation then passes only if it matches the
 baseline on every remaining case.
+
+For programs that use files, each case runs in its own fresh directory holding
+the input files; every output file the program declares is appended to stdout
+as a labelled section (``=== NAME ===``), so one comparison covers all output.
 """
 
 from __future__ import annotations
 
+import itertools
+import shutil
 from dataclasses import dataclass, field
 from enum import StrEnum
 
 from cobol_bridge.inputs.generator import TestCase
 from cobol_bridge.pipeline.checks import floating_point_violations
 from cobol_bridge.pipeline.compare import compare
-from cobol_bridge.sandbox.programs import compile_cobol, compile_java
-from cobol_bridge.sandbox.runner import workspace
+from cobol_bridge.sandbox.programs import Compiled, compile_cobol, compile_java
+from cobol_bridge.sandbox.runner import ExecResult, workspace
 from cobol_bridge.sandbox.toolchain import Toolchain
 
 MAX_TIMEOUTS = 2  # stop running a translation after this many timed-out cases
 MAX_COMPILE_ERROR_LINES = 40
+MAX_FILE_BYTES = 1_000_000
+_case_dirs = itertools.count(1)
 
 
 class Stage(StrEnum):
@@ -41,6 +49,7 @@ class Baseline:
     cases: list[TestCase]
     outputs: dict[str, bytes]
     dropped: list[str]
+    output_files: tuple[str, ...] = ()  # files the program writes, compared too
 
 
 @dataclass(frozen=True)
@@ -50,6 +59,8 @@ class CaseResult:
     passed: bool
     kind: str  # pass | mismatch | runtime_error | timeout | skipped
     detail: str = ""
+    shown: str = ""  # the input as described to the model (TestCase.describe)
+    has_files: bool = False
 
 
 @dataclass
@@ -75,7 +86,38 @@ class VerifyResult:
         return next((c for c in self.cases if not c.passed and c.kind != "skipped"), None)
 
 
-def cobol_baseline(source: str, cases: list[TestCase], tc: Toolchain) -> Baseline:
+def run_case(
+    program: Compiled, case: TestCase, output_files: tuple[str, ...]
+) -> tuple[ExecResult, bytes]:
+    """Run one case; return the result and the bytes to compare (stdout + output files)."""
+    if not case.files and not output_files:
+        res = program.run(case.stdin)
+        return res, res.stdout
+    run_dir = program.ws.root / f"case-{next(_case_dirs)}"
+    run_dir.mkdir()
+    try:
+        for name, data in case.files:
+            (run_dir / name).write_bytes(data)
+        res = program.run(case.stdin, cwd=run_dir)
+        sections = [
+            res.stdout if res.stdout.endswith(b"\n") or not res.stdout else res.stdout + b"\n"
+        ]
+        for name in output_files:
+            path = run_dir / name
+            if not path.is_file():
+                sections.append(f"=== {name} (not created) ===\n".encode())
+                continue
+            with path.open("rb") as f:
+                data = f.read(MAX_FILE_BYTES)
+            sections.append(f"=== {name} ===\n".encode() + data)
+        return res, b"".join(sections)
+    finally:
+        shutil.rmtree(run_dir, ignore_errors=True)
+
+
+def cobol_baseline(
+    source: str, cases: list[TestCase], tc: Toolchain, output_files: tuple[str, ...] = ()
+) -> Baseline:
     """Compile the COBOL program and record its output for every case."""
     with workspace(tc.search_path()) as ws:
         outcome = compile_cobol(ws, tc, source)
@@ -85,13 +127,13 @@ def cobol_baseline(source: str, cases: list[TestCase], tc: Toolchain) -> Baselin
         outputs: dict[str, bytes] = {}
         dropped: list[str] = []
         for case in cases:
-            res = outcome.program.run(case.stdin)
+            res, compared = run_case(outcome.program, case, output_files)
             if res.ok and not res.truncated:
                 kept.append(case)
-                outputs[case.name] = res.stdout
+                outputs[case.name] = compared
             else:
                 dropped.append(case.name)
-    return Baseline(kept, outputs, dropped)
+    return Baseline(kept, outputs, dropped, output_files)
 
 
 def _trim(text: str, max_lines: int) -> str:
@@ -126,21 +168,26 @@ def verify_java(
         results: list[CaseResult] = []
         timeouts = 0
         for case in baseline.cases:
+
+            def result(passed: bool, kind: str, detail: str = "", c: TestCase = case) -> CaseResult:
+                return CaseResult(
+                    c.name, c.stdin, passed, kind, detail, c.describe(), bool(c.files)
+                )
+
             if timeouts >= MAX_TIMEOUTS:
-                results.append(CaseResult(case.name, case.stdin, False, "skipped"))
+                results.append(result(False, "skipped"))
                 continue
-            res = outcome.program.run(case.stdin)
+            res, compared = run_case(outcome.program, case, baseline.output_files)
             if res.timed_out:
                 timeouts += 1
-                results.append(CaseResult(case.name, case.stdin, False, "timeout", "timed out"))
+                results.append(result(False, "timeout", "timed out"))
             elif res.returncode != 0:
                 detail = f"exit code {res.returncode}\n" + _trim(
                     res.stderr.decode(errors="replace"), 15
                 )
-                results.append(CaseResult(case.name, case.stdin, False, "runtime_error", detail))
+                results.append(result(False, "runtime_error", detail))
             else:
-                cmp = compare(baseline.outputs[case.name], res.stdout)
-                kind = "pass" if cmp.match else "mismatch"
-                results.append(CaseResult(case.name, case.stdin, cmp.match, kind, cmp.diff))
+                cmp = compare(baseline.outputs[case.name], compared)
+                results.append(result(cmp.match, "pass" if cmp.match else "mismatch", cmp.diff))
     stage = Stage.PASSED if results and all(r.passed for r in results) else Stage.RUN
     return VerifyResult(stage, cases=results)

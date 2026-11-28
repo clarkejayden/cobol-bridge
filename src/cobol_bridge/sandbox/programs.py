@@ -7,6 +7,7 @@ times (once per test case) without recompiling.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from cobol_bridge.sandbox.runner import ExecResult, Workspace
 from cobol_bridge.sandbox.toolchain import Toolchain
@@ -24,8 +25,10 @@ class Compiled:
     ws: Workspace
     command: tuple[str, ...]
 
-    def run(self, stdin: bytes, timeout_s: float = RUN_TIMEOUT_S) -> ExecResult:
-        return self.ws.run(self.command, stdin=stdin, timeout_s=timeout_s)
+    def run(
+        self, stdin: bytes, timeout_s: float = RUN_TIMEOUT_S, cwd: Path | None = None
+    ) -> ExecResult:
+        return self.ws.run(self.command, stdin=stdin, timeout_s=timeout_s, cwd=cwd)
 
 
 @dataclass(frozen=True)
@@ -72,6 +75,6 @@ def compile_java(
         timeout_s=COMPILE_TIMEOUT_S,
         cpu_limit_s=600,
     )
-    cmd = (str(tc.java), *_JVM_FLAGS, "-cp", "classes", JAVA_CLASS)
+    cmd = (str(tc.java), *_JVM_FLAGS, "-cp", str(ws.root / "classes"), JAVA_CLASS)
     program = Compiled(ws, cmd) if res.ok else None
     return CompileOutcome(res, program)

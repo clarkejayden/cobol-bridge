@@ -26,5 +26,30 @@ Input conventions the generator relies on:
   the generator tests both ends of every `THRU` range, each listed literal,
   and one value that matches none.
 
-Third-party programs will be listed with their source URL and licence in
-`SOURCES.md` when they are added.
+## Batch programs (`batch/`)
+
+Four batch-style programs (Phase 3) that read and write LINE SEQUENTIAL files
+and share record layouts through copybooks in `batch/copybooks/`. They are a
+separate corpus (`make eval-batch`), so the ten programs above stay comparable
+across runs.
+
+| Program | Copybook | Reads | Writes | What it exercises |
+|---|---|---|---|---|
+| `PAYRUN` | `EMPREC` | `EMPFILE` | `PAYFILE` | `READ ... AT END` loop, overtime with `ROUNDED`, `WRITE ... FROM` a report line |
+| `HEADCNT` | `EMPREC` | `EMPFILE` | `DEPTSUM` | Same copybook; a `REDEFINES` table with `SEARCH`, `EVALUATE` on 88-levels, rounded averages |
+| `TXNSPLIT` | `TXNREC` | `TXNFILE` | `GOODFILE`, `BADFILE` | Two output files, signed amounts, copying the input record unchanged |
+| `SALESRPT` | – | `SALESFILE` + a stdin parameter | `REPORT` | Control break on region, a minimum amount `ACCEPT`ed from stdin |
+
+File conventions the tooling relies on:
+
+* `SELECT ... ASSIGN TO "NAME"` with a literal plain file name; the file is
+  `NAME` in the program's working directory;
+* `ORGANIZATION IS LINE SEQUENTIAL`, opened `INPUT` or `OUTPUT`;
+* `COPY name.` without `REPLACING`, found in `copybooks/` next to the program.
+
+Each test case is a set of input files (an empty file, one boundary record,
+condition edges, and random files of up to 8 records whose text fields often
+repeat the previous record's value, so control breaks happen). Every output
+file is compared with GnuCOBOL's, as well as stdout.
+
+All programs and copybooks here are original; see [`SOURCES.md`](SOURCES.md).

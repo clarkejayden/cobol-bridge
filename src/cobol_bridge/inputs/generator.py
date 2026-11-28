@@ -13,6 +13,12 @@ Cases come in two groups:
 
 Each case is one fixed-width record followed by a newline. The same source,
 seed and count always produce the same bytes.
+
+Programs that read LINE SEQUENTIAL files (Phase 3) get whole files per case
+instead: an empty file, single-record boundary files, one file per condition
+edge, and random files of 1-8 records in which text fields often repeat the
+previous record's value, so control breaks and duplicate keys occur. Programs
+without files take exactly the original path, so their inputs are unchanged.
 """
 
 from __future__ import annotations
@@ -22,7 +28,8 @@ import zlib
 from dataclasses import dataclass
 from decimal import Decimal
 
-from cobol_bridge.inputs.picparse import Condition, Field, accepted_record
+from cobol_bridge.inputs.picparse import Condition, Field
+from cobol_bridge.inputs.programio import FileSpec, ProgramIO, program_io
 
 ALNUM_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ,.-"
 Value = Decimal | str
@@ -34,8 +41,22 @@ class TestCase:
 
     name: str
     stdin: bytes
+    files: tuple[tuple[str, bytes], ...] = ()  # input files: (file name, contents)
 
     __test__ = False  # not a pytest class
+
+    def describe(self) -> str:
+        """The input as shown to the model in a repair prompt."""
+        if not self.files:
+            return self.stdin.decode(errors="replace").rstrip("\n")
+        parts = []
+        if self.stdin:
+            parts.append("standard input:\n" + self.stdin.decode(errors="replace").rstrip("\n"))
+        for name, data in self.files:
+            lines = data.decode(errors="replace").splitlines()
+            shown = "\n".join(lines) if lines else "(empty file)"
+            parts.append(f"file {name} ({len(lines)} records):\n{shown}")
+        return "\n\n".join(parts)
 
 
 # --------------------------------------------------------------------------- encoding
@@ -172,11 +193,23 @@ def boundary_cases(fields: list[Field], rng: random.Random) -> list[tuple[str, l
 
 
 def generate_cases(
-    source: str, *, seed: int, n_random: int = 20, program: str = ""
+    source: str,
+    *,
+    seed: int,
+    n_random: int = 20,
+    program: str = "",
+    io: ProgramIO | None = None,
 ) -> list[TestCase]:
-    """Boundary plus seeded random cases for the record ``source`` ACCEPTs."""
-    _, fields = accepted_record(source)
+    """Boundary plus seeded random cases for what ``source`` reads.
+
+    ``source`` must have its copybooks expanded; ``io`` may be passed if known.
+    """
+    io = io or program_io(source)
     rng = random.Random(seed ^ zlib.crc32(program.encode()))
+    if io.uses_files:
+        return _file_cases(io, rng, n_random)
+    assert io.stdin_record is not None
+    _, fields = io.stdin_record
     named = boundary_cases(fields, rng)
     named += [(f"random-{k + 1}", [random_value(f, rng) for f in fields]) for k in range(n_random)]
     seen: set[bytes] = set()
@@ -186,4 +219,74 @@ def generate_cases(
         if data not in seen:
             seen.add(data)
             cases.append(TestCase(name, data))
+    return cases
+
+
+# --------------------------------------------------------------------------- files
+
+MAX_RANDOM_RECORDS = 8
+P_REPEAT_TEXT = 0.4  # chance a text field repeats the previous record's value
+
+
+def _encode_file(fields: list[Field], rows: list[list[Value]]) -> bytes:
+    return b"".join(encode_record(fields, row) for row in rows)
+
+
+def _random_rows(fields: list[Field], rng: random.Random, n: int) -> list[list[Value]]:
+    rows: list[list[Value]] = []
+    for _ in range(n):
+        row = [random_value(f, rng) for f in fields]
+        if rows:
+            for i, f in enumerate(fields):
+                if not f.numeric and rng.random() < P_REPEAT_TEXT:
+                    row[i] = rows[-1][i]
+        rows.append(row)
+    return rows
+
+
+def _file_cases(io: ProgramIO, rng: random.Random, n_random: int) -> list[TestCase]:
+    """Whole input files per case (plus the stdin record, if the program has one)."""
+    stdin_fields = io.stdin_record[1] if io.stdin_record else []
+    stdin_base = [random_value(f, rng, p_condition=1.0) for f in stdin_fields]
+    specs: list[FileSpec] = list(io.inputs)
+
+    def case(name: str, rows: dict[str, list[list[Value]]], stdin: list[Value]) -> TestCase:
+        files = tuple(
+            (s.assign, _encode_file(list(s.fields), rows.get(s.assign, []))) for s in specs
+        )
+        data = encode_record(stdin_fields, stdin) if stdin_fields else b""
+        return TestCase(name, data, files)
+
+    named: list[TestCase] = [case("empty", {}, stdin_base)]
+    for label, pick in (("zeros", _zero), ("max", _maximum), ("min", _minimum)):
+        rows = {s.assign: [[pick(f) for f in s.fields]] for s in specs}
+        named.append(case(label, rows, [pick(f) for f in stdin_fields]))
+    for s in specs:
+        base = [random_value(f, rng, p_condition=1.0) for f in s.fields]
+        for i, f in enumerate(s.fields):
+            for v in condition_values(f):
+                row = list(base)
+                row[i] = v
+                label = f"{f.name}={str(v).strip() or 'SPACES'}"
+                named.append(case(label, {s.assign: [base, row]}, stdin_base))
+    for i, f in enumerate(stdin_fields):
+        for v in condition_values(f):
+            values = list(stdin_base)
+            values[i] = v
+            rows = {s.assign: _random_rows(list(s.fields), rng, 3) for s in specs}
+            named.append(case(f"{f.name}={str(v).strip() or 'SPACES'}", rows, values))
+    for k in range(n_random):
+        rows = {
+            s.assign: _random_rows(list(s.fields), rng, rng.randint(1, MAX_RANDOM_RECORDS))
+            for s in specs
+        }
+        stdin = [random_value(f, rng) for f in stdin_fields]
+        named.append(case(f"random-{k + 1}", rows, stdin))
+    seen: set[tuple[bytes, tuple[tuple[str, bytes], ...]]] = set()
+    cases: list[TestCase] = []
+    for c in named:
+        key = (c.stdin, c.files)
+        if key not in seen:
+            seen.add(key)
+            cases.append(c)
     return cases

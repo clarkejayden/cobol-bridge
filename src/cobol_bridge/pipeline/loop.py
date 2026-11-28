@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from cobol_bridge.inputs.generator import generate_cases
-from cobol_bridge.inputs.picparse import accepted_record
+from cobol_bridge.inputs.programio import ProgramIO, expand_copybooks, program_io
 from cobol_bridge.llm import prompts
 from cobol_bridge.llm.base import (
     GenerationAborted,
@@ -93,6 +93,7 @@ class RunRecord:
     repair_strategy: str = "replay"
     repair_temperature: float = 0.0
     prompt_variant: str = "base"
+    corpus: str = "corpus"  # the directory the program came from, e.g. corpus/batch
     attempts: int = 0
     passed: bool = False
     passed_first_try: bool = False
@@ -144,8 +145,8 @@ def feedback_for(vr: VerifyResult) -> str:
     bad = vr.first_failure()
     assert bad is not None, "feedback requested for a passing translation"
     if bad.kind == "mismatch":
-        return prompts.repair_mismatch(bad.stdin, bad.detail, vr.passed, vr.total)
-    return prompts.repair_runtime(bad.stdin, bad.detail)
+        return prompts.repair_mismatch(bad.shown, bad.detail, vr.passed, vr.total, bad.has_files)
+    return prompts.repair_runtime(bad.shown, bad.detail, bad.has_files)
 
 
 class _Artifacts:
@@ -174,6 +175,10 @@ def translate_program(
     start = time.monotonic()
     source = path.read_text(encoding="utf-8")
     program = path.stem.upper()
+    # Copybooks are looked up next to the program and in its copybooks/ folder.
+    expanded = expand_copybooks(source, [path.parent / "copybooks", path.parent])
+    full = expanded.source if expanded.copybooks else source
+    copybooks = [(c.name, c.text) for c in expanded.copybooks]
     p = cfg.params
     rec = RunRecord(
         run_id=run_id,
@@ -191,14 +196,17 @@ def translate_program(
             cfg.repair_temperature if cfg.repair_strategy == "fresh" else p.temperature
         ),
         prompt_variant=cfg.prompt_variant,
-        source_sha256=_sha(source.encode()),
+        source_sha256=_sha(full.encode()),
     )
     art = _Artifacts(cfg.artifacts_dir / program if cfg.artifacts_dir else None)
 
-    record_name, fields = accepted_record(source)
-    cases = generate_cases(source, seed=cfg.input_seed, n_random=cfg.n_random, program=program)
-    rec.inputs_sha256 = _sha(b"".join(c.stdin for c in cases))
-    baseline = cobol_baseline(source, cases, tc)
+    io = program_io(full)
+    cases = generate_cases(full, seed=cfg.input_seed, n_random=cfg.n_random, program=program, io=io)
+    rec.inputs_sha256 = _sha(
+        b"".join(c.stdin + b"".join(n.encode() + d for n, d in c.files) for c in cases)
+    )
+    outputs = tuple(spec.assign for spec in io.outputs)
+    baseline = cobol_baseline(full, cases, tc, outputs)
     rec.cases_dropped = len(baseline.dropped)
     log(f"{program}: {len(baseline.cases)} test cases ({len(baseline.dropped)} dropped)")
 
@@ -215,7 +223,7 @@ def translate_program(
         return resp
 
     system = Message("system", prompts.SYSTEM)
-    explanation = ask([system, Message("user", prompts.explain(source))]).text
+    explanation = ask([system, Message("user", prompts.explain(source, copybooks))]).text
     art.write("explanation.md", explanation)
     log(f"{program}: explained ({len(explanation.split())} words)")
 
@@ -224,8 +232,10 @@ def translate_program(
         prompts.translate(
             source,
             explanation,
-            prompts.describe_record(record_name, fields),
+            _describe_inputs(io),
             cfg.prompt_variant,
+            copybooks,
+            files=io.uses_files,
         ),
     )
     messages = [system, request]
@@ -262,6 +272,13 @@ def translate_program(
     rec.wall_s = round(time.monotonic() - start, 2)
     rec.llm_latency_s = round(rec.llm_latency_s, 2)
     return rec
+
+
+def _describe_inputs(io: ProgramIO) -> str:
+    if io.uses_files:
+        return prompts.describe_io(io)
+    assert io.stdin_record is not None
+    return prompts.describe_record(*io.stdin_record)
 
 
 def _same_code(a: str | None, b: str | None) -> bool:

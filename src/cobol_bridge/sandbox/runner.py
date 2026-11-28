@@ -81,8 +81,15 @@ class Workspace:
         timeout_s: float = DEFAULT_TIMEOUT_S,
         max_output: int = DEFAULT_MAX_OUTPUT,
         cpu_limit_s: int | None = None,
+        cwd: Path | None = None,
     ) -> ExecResult:
-        """Run ``cmd`` in the workspace with the limits described in the module docstring."""
+        """Run ``cmd`` in the workspace with the limits described in the module docstring.
+
+        ``cwd`` may name a directory inside the workspace to run in (default: its root).
+        """
+        run_dir = (cwd or self.root).resolve()
+        if not run_dir.is_relative_to(self.root):
+            raise ValueError(f"cwd escapes workspace: {cwd}")
         args = [os.fspath(c) for c in cmd]
         cpu = cpu_limit_s if cpu_limit_s is not None else int(timeout_s * 4) + 1
         out_path, err_path = self.root / ".stdout", self.root / ".stderr"
@@ -90,7 +97,7 @@ class Workspace:
         with out_path.open("wb") as out, err_path.open("wb") as err:
             proc = subprocess.Popen(  # argument list, never a shell
                 args,
-                cwd=self.root,
+                cwd=run_dir,
                 env=self.env(),
                 stdin=subprocess.PIPE,
                 stdout=out,

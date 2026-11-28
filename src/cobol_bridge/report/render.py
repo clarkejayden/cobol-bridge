@@ -59,6 +59,11 @@ def _variant(r: Record) -> str:
     return str(r.get("prompt_variant", "base"))
 
 
+def corpus_of(r: Record) -> str:
+    """The corpus a record belongs to; records from before Phase 3 are all ``corpus``."""
+    return str(r.get("corpus", "corpus"))
+
+
 def _squash(text: str) -> str:
     return "".join(text.split())
 
@@ -227,10 +232,10 @@ def _md_table(header: list[str], rows: list[tuple[str, list[str]]]) -> str:
     return "\n".join(lines)
 
 
-def render_markdown(runs: list[RunSummary]) -> str:
+def render_markdown(runs: list[RunSummary], corpus: str = "corpus") -> str:
     header = ["", *[f"`{s.model}`<br>{s.config}" for s in runs]]
     parts = [
-        "# cobol-bridge results",
+        "# cobol-bridge results" + ("" if corpus == "corpus" else f": `{corpus}`"),
         "",
         "Latest run per model and configuration (repair strategy, prompt variant). "
         "A program passes only if the Java output matches GnuCOBOL byte for byte on every "
@@ -292,7 +297,8 @@ def _html_table(header: list[str], rows: list[tuple[str, list[str]]], color: boo
     return f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table>"
 
 
-def render_html(runs: list[RunSummary]) -> str:
+def render_html(runs: list[RunSummary], corpus: str = "corpus") -> str:
+    title = "cobol-bridge results" + ("" if corpus == "corpus" else f": {corpus}")
     header = [
         "",
         *[f"<code>{html.escape(s.model)}</code><br>{html.escape(s.config)}" for s in runs],
@@ -303,9 +309,9 @@ def render_html(runs: list[RunSummary]) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>cobol-bridge results</title><style>{_CSS}</style></head>
+<title>{html.escape(title)}</title><style>{_CSS}</style></head>
 <body>
-<h1>cobol-bridge results</h1>
+<h1>{html.escape(title)}</h1>
 <p>Latest run per model and configuration (repair strategy, prompt variant).
 A program passes only if the Java output matches
 GnuCOBOL byte for byte on every generated input.</p>

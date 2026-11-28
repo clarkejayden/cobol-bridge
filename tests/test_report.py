@@ -134,3 +134,15 @@ def test_fixed_denominator_counts_cases_of_programs_that_did_not_compile() -> No
     assert (by_id["r1"].cases_total, by_id["r1"].cases_generated) == (10, 30)
     assert (by_id["r2"].cases_total, by_id["r2"].cases_generated) == (30, 30)
     assert "3/30 (10%)" in render_markdown(list(by_id.values()))
+
+
+def test_corpus_defaults_and_titles() -> None:
+    from cobol_bridge.report.render import corpus_of
+
+    old, new = rec("r1", "m", "P"), rec("r2", "m", "Q", corpus="corpus/batch")
+    assert (corpus_of(old), corpus_of(new)) == ("corpus", "corpus/batch")
+    runs = select_runs([new])
+    assert render_markdown(runs, "corpus/batch").startswith(
+        "# cobol-bridge results: `corpus/batch`"
+    )
+    assert "<h1>cobol-bridge results: corpus/batch</h1>" in render_html(runs, "corpus/batch")

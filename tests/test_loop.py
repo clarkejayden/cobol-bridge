@@ -169,3 +169,32 @@ def test_record_is_serialisable(toolchain: Toolchain, tmp_path: Path) -> None:
         "temperature",
     ):
         assert key in data
+
+
+TXNSPLIT = ROOT / "corpus" / "batch" / "TXNSPLIT.cbl"
+
+
+def test_file_program_end_to_end(toolchain: Toolchain, tmp_path: Path) -> None:
+    """A correct file-based translation passes; the prompt carries copybook and file rules."""
+    good = "```java\n" + (FIXTURES / "txnsplit_pic.java").read_text() + "```\n"
+    provider = FakeProvider(["It validates transactions.", good])
+    cfg = PipelineConfig(artifacts_dir=tmp_path, prompt_variant="helpers")
+    rec = translate_program(TXNSPLIT, provider, toolchain, cfg, run_id="test")
+    assert rec.passed and rec.tests_total > 20, rec.attempt_log
+    prompt = provider.calls[1][-1].content
+    assert "Copybook TXNREC (included by COPY TXNREC)" in prompt
+    assert "Input file TXNFILE (SELECT TXN-FILE, record TXN-REC)" in prompt
+    assert "Output file BADFILE" in prompt and "2. Files:" in prompt
+
+
+def test_missing_output_file_is_reported(toolchain: Toolchain, tmp_path: Path) -> None:
+    code = (
+        (FIXTURES / "txnsplit_pic.java").read_text().replace('Path.of("BADFILE")', 'Path.of("x")')
+    )
+    provider = FakeProvider(["It validates transactions.", f"```java\n{code}```\n"])
+    cfg = PipelineConfig(artifacts_dir=tmp_path, prompt_variant="helpers", max_attempts=1)
+    rec = translate_program(TXNSPLIT, provider, toolchain, cfg, run_id="test")
+    assert not rec.passed and rec.final_stage == "run"
+    feedback = (tmp_path / "TXNSPLIT" / "attempt-1.feedback.txt").read_text()
+    assert "+=== BADFILE (not created) ===" in feedback
+    assert "file TXNFILE (" in feedback and "output file NAME" in feedback
