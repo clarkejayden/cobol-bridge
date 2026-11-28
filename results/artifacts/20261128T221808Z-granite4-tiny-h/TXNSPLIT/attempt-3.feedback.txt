@@ -1,0 +1,24 @@
+The Java program does not compile. javac reported:
+```
+Main.java:50: error: cannot find symbol
+                    goodWriter.format("%10s", txnAmount.stripTrailingZeros());
+                              ^
+  symbol:   method format(String,BigDecimal)
+  location: variable goodWriter of type BufferedWriter
+Main.java:58: error: cannot find symbol
+                    badWriter.format("%10s", txnAmount.stripTrailingZeros());
+                             ^
+  symbol:   method format(String,BigDecimal)
+  location: variable badWriter of type BufferedWriter
+Main.java:67: error: incompatible types: bad return type in lambda expression
+        BigDecimal net = new BigDecimal(Files.lines(badFile).mapToDouble(line -> new BigDecimal(line.substring(line.length() - 10, line.length() - 3))).sum());
+                                                                                 ^
+    BigDecimal cannot be converted to double
+Main.java:68: error: incompatible types: bad return type in lambda expression
+        net = net.subtract(new BigDecimal(Files.lines(goodFile).mapToDouble(line -> new BigDecimal(line.substring(line.length() - 10, line.length() - 3))).sum()));
+                                                                                    ^
+    BigDecimal cannot be converted to double
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+4 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

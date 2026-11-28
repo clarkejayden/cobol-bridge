@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:11: error: cannot find symbol
+        Path empFile = Paths.get("EMPFILE");
+        ^
+  symbol:   class Path
+  location: class Main
+Main.java:15: error: cannot find symbol
+        Path deptSumFile = Paths.get("DEPTSUM");
+        ^
+  symbol:   class Path
+  location: class Main
+Main.java:66: error: cannot find symbol
+        for (int i = 0; i < deptNames.length; i++) {
+                            ^
+  symbol:   variable deptNames
+  location: class Main
+Main.java:67: error: cannot find symbol
+            if (deptNames[i].equals(empDept)) {
+                ^
+  symbol:   variable deptNames
+  location: class Main
+Main.java:77: error: cannot find symbol
+                    deptCounts[deptIndex] += 1;
+                    ^
+  symbol:   variable deptCounts
+  location: class Main
+Main.java:78: error: cannot find symbol
+                    deptRateSums[deptIndex] = deptRateSums[deptIndex].add(rate);
+                    ^
+  symbol:   variable deptRateSums
+  location: class Main
+Main.java:78: error: cannot find symbol
+                    deptRateSums[deptIndex] = deptRateSums[deptIndex].add(rate);
+                                              ^
+  symbol:   variable deptRateSums
+  location: class Main
+Main.java:81: error: cannot find symbol
+                    deptCounts[deptIndex] += 1;
+                    ^
+  symbol:   variable deptCounts
+  location: class Main
+... (26 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

@@ -1,0 +1,3 @@
+The Java program uses floating point, which cannot represent COBOL decimals exactly:
+- line 79: floating-point literal: wsGross = empRate.multiply(BigDecimal.valueOf(40)).add(empRate.multiply(BigDecimal.valueOf(1.5)).multiply(wsOTHours));
+Use java.math.BigDecimal with explicit scale and RoundingMode instead, and return the complete corrected program in one ```java block.

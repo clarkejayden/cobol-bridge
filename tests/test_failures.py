@@ -64,7 +64,21 @@ def test_mismatch_categories(expected: list[str], actual: list[str], category: s
     ("errors", "category"),
     [
         ("Main.java:95: error: cannot find symbol", F.C_SYMBOL),
-        ("Main.java:7: error: package org.apache does not exist", F.C_SYMBOL),
+        ("Main.java:7: error: package org.apache does not exist", F.C_IMPORT),
+        (
+            "Main.java:25: error: cannot find symbol\n  x\n  ^\n  symbol:   class BigDecimal",
+            F.C_IMPORT,
+        ),
+        ("Main.java:9: error: cannot find symbol\n  symbol:   variable RoundingMode", F.C_IMPORT),
+        ("Main.java:40: error: cannot find symbol\n  symbol:   variable wsRate", F.C_UNDECLARED),
+        (
+            "Main.java:28: error: cannot find symbol\n  symbol:   method contains(String)",
+            F.C_METHOD,
+        ),
+        (
+            "Main.java:30: error: cannot find symbol\n  symbol:   method padToLength(int)",
+            F.C_METHOD,
+        ),
         ("Main.java:79: error: incompatible types: BigDecimal[] cannot be converted", F.C_TYPE),
         ("Main.java:23: error: bad operand type int for unary operator '!'", F.C_TYPE),
         ("Main.java:122: error: int cannot be dereferenced", F.C_TYPE),

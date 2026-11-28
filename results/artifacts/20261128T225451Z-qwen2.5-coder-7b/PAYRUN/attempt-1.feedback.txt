@@ -1,0 +1,22 @@
+The Java program failed at run time for this input:
+```
+file EMPFILE (0 records):
+(empty file)
+```
+```
+exit code 1
+Exception in thread "main" java.nio.file.NoSuchFileException: PAYFILE
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:261)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432)
+	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:420)
+	at java.base/java.nio.file.Files.newInputStream(Files.java:160)
+	at java.base/java.nio.file.Files.newBufferedReader(Files.java:2910)
+	at java.base/java.nio.file.Files.readAllLines(Files.java:3405)
+	at java.base/java.nio.file.Files.readAllLines(Files.java:3446)
+	at Main.main(Main.java:14)
+```
+Fix it and return the complete corrected program in one ```java block.

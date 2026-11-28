@@ -1,0 +1,24 @@
+The Java program does not compile. javac reported:
+```
+Main.java:72: error: illegal start of expression
+        static int[] deptCounts = {0, 0, 0, 0}; // [active, leave, avgRateSum, unknown, other]
+        ^
+Main.java:76: error: illegal start of type
+        if (deptIndex >= 0) {
+        ^
+Main.java:76: error: <identifier> expected
+        if (deptIndex >= 0) {
+                     ^
+Main.java:90: error: illegal start of type
+        } else {
+          ^
+Main.java:95: error: unnamed classes are a preview feature and are disabled by default.
+    private static void writeDeptSummary(BufferedWriter writer, String status) throws IOException {
+                   ^
+  (use --enable-preview to enable unnamed classes)
+Main.java:115: error: class, interface, enum, or record expected
+}
+^
+6 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

@@ -1,0 +1,36 @@
+The Java program does not compile. javac reported:
+```
+Main.java:27: error: no suitable constructor found for FileReader(Path)
+        try (BufferedReader reader = new BufferedReader(new FileReader(salesFile))) {
+                                                        ^
+    constructor FileReader.FileReader(String) is not applicable
+      (argument mismatch; Path cannot be converted to String)
+    constructor FileReader.FileReader(File) is not applicable
+      (argument mismatch; Path cannot be converted to File)
+    constructor FileReader.FileReader(FileDescriptor) is not applicable
+      (argument mismatch; Path cannot be converted to FileDescriptor)
+Main.java:55: error: no suitable constructor found for FileWriter(Path)
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(reportFile))) {
+                                                        ^
+    constructor FileWriter.FileWriter(String) is not applicable
+      (argument mismatch; Path cannot be converted to String)
+    constructor FileWriter.FileWriter(File) is not applicable
+      (argument mismatch; Path cannot be converted to File)
+    constructor FileWriter.FileWriter(FileDescriptor) is not applicable
+      (argument mismatch; Path cannot be converted to FileDescriptor)
+Main.java:57: error: incompatible types: String cannot be converted to BigDecimal
+            for (BigDecimal region : new BigDecimal[]{"NORT", "SOUT", "EAST", "WEST"}) {
+                                                      ^
+Main.java:57: error: incompatible types: String cannot be converted to BigDecimal
+            for (BigDecimal region : new BigDecimal[]{"NORT", "SOUT", "EAST", "WEST"}) {
+                                                              ^
+Main.java:57: error: incompatible types: String cannot be converted to BigDecimal
+            for (BigDecimal region : new BigDecimal[]{"NORT", "SOUT", "EAST", "WEST"}) {
+                                                                      ^
+Main.java:57: error: incompatible types: String cannot be converted to BigDecimal
+            for (BigDecimal region : new BigDecimal[]{"NORT", "SOUT", "EAST", "WEST"}) {
+                                                                              ^
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+6 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

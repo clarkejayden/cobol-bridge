@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:27: error: cannot find symbol
+    private static void processSale(String line, BigDecimal parmMin, BufferedReader salesReader, BufferedWriter reportWriter) throws IOException {
+                                                                                                 ^
+  symbol:   class BufferedWriter
+  location: class Main
+Main.java:55: error: cannot find symbol
+    private static void reportRegionBreak(BufferedWriter reportWriter, String region, int count, BigDecimal total) throws IOException {
+                                          ^
+  symbol:   class BufferedWriter
+  location: class Main
+Main.java:67: error: cannot find symbol
+    private static void reportSalesTotal(BufferedWriter reportWriter, int breaks, int skipped) throws IOException {
+                                         ^
+  symbol:   class BufferedWriter
+  location: class Main
+Main.java:14: error: cannot find symbol
+                new InputStreamReader(System.in)).readLine().trim().padToLength(7));
+                    ^
+  symbol:   class InputStreamReader
+  location: class Main
+Main.java:14: error: cannot find symbol
+                new InputStreamReader(System.in)).readLine().trim().padToLength(7));
+                                                                   ^
+  symbol:   method padToLength(int)
+  location: class String
+Main.java:17: error: incompatible types: BufferedWriter cannot be converted to BufferedReader
+             BufferedReader reportWriter = Files.newBufferedWriter(reportFile);
+                                                                  ^
+Main.java:18: error: cannot find symbol
+             BufferedWriter parmReader = Files.newBufferedWriter(parmFile)) {
+             ^
+  symbol:   class BufferedWriter
+  location: class Main
+Main.java:30: error: cannot find symbol
+        BigDecimal amount = new BigDecimal(line.substring(10, 17).trim().padToLength(7));
+                                                                        ^
+  symbol:   method padToLength(int)
+  location: class String
+Main.java:37: error: cannot find symbol
+        String prevRegion = Main.WS_PREV_REGION;
+... (93 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

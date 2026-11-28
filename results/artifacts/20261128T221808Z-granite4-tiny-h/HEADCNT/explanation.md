@@ -1,0 +1,7 @@
+The COBOL program HEADCNT processes an employee file (EMP-FILE) to generate a department summary report (DEPTSUM). It reads each employee record, tallies active and on-leave staff per department, calculates the average hourly rate for active staff in each department, and writes the summary lines to the output file (DEPTSUM).
+
+The program defines input and output files, a copybook for employee records (EMPREC), and a table (DEPT-COUNTS) to store counts and sums for each department. It initializes counters and sums to zero and iterates through the employee records. For each record, it identifies the department, updates the counts and sums accordingly, and handles unknown or invalid statuses.
+
+After processing all records, it closes the input and output files, opens the output file, and writes one summary line per department, including department code, active and leave counts, average hourly rate (if applicable), and a note indicating no staff or unknown status. The output is formatted with department code, counts, average rate, and notes.
+
+The program uses a search loop to iterate through department codes and an evaluate statement to categorize employee records based on their status. It calculates averages only for departments with active staff and handles cases where departments have no active staff or unknown statuses. The final output displays department summaries, including unknown and other status departments.

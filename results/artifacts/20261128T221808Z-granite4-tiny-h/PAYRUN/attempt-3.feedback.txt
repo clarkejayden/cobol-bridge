@@ -1,0 +1,4 @@
+The Java program uses floating point, which cannot represent COBOL decimals exactly:
+- line 38: conversion to floating point: if (empHours.doubleValue() > 40) {
+- line 41: floating-point literal: .add(empRate.multiply(BigDecimal.valueOf(1.5)).multiply(otHours));
+Use java.math.BigDecimal with explicit scale and RoundingMode instead, and return the complete corrected program in one ```java block.

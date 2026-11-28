@@ -1,0 +1,20 @@
+The Java program does not compile. javac reported:
+```
+Main.java:50: error: cannot find symbol
+                    goodWriter.format("%10.2f", txnAmount);
+                              ^
+  symbol:   method format(String,BigDecimal)
+  location: variable goodWriter of type BufferedWriter
+Main.java:58: error: cannot find symbol
+                    badWriter.format("%10.2f", txnAmount);
+                             ^
+  symbol:   method format(String,BigDecimal)
+  location: variable badWriter of type BufferedWriter
+Main.java:67: error: incompatible types: bad return type in lambda expression
+        System.out.printf("NET      %10.2f%n", BigDecimal.ZERO.subtract(new BigDecimal(Files.lines(badFile).mapToDouble(line -> new BigDecimal(line.substring(line.length() - 10, line.length() - 3))).sum())));
+                                                                                                                                ^
+    BigDecimal cannot be converted to double
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+3 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

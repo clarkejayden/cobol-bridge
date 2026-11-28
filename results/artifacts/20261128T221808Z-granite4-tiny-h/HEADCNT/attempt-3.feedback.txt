@@ -1,0 +1,14 @@
+The Java program does not compile. javac reported:
+```
+Main.java:60: error: : expected
+                deptSumWriter.format(avgRate.scale() == 0 ? "%d", avgRate.intValue() : avgRate.stripTrailingZeros().toPlainString());
+                                                                ^
+Main.java:60: error: ')' or ',' expected
+                deptSumWriter.format(avgRate.scale() == 0 ? "%d", avgRate.intValue() : avgRate.stripTrailingZeros().toPlainString());
+                                                                                    ^
+Main.java:60: error: ';' expected
+                deptSumWriter.format(avgRate.scale() == 0 ? "%d", avgRate.intValue() : avgRate.stripTrailingZeros().toPlainString());
+                                                                                                                                   ^
+3 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

@@ -1,0 +1,31 @@
+The Java program does not compile. javac reported:
+```
+Main.java:12: error: no suitable constructor found for BigDecimal(String,int,int)
+        BigDecimal parmMin = new BigDecimal(parmMinStr, 2, 2);
+                             ^
+    constructor BigDecimal.BigDecimal(char[],int,int) is not applicable
+      (argument mismatch; String cannot be converted to char[])
+    constructor BigDecimal.BigDecimal(BigInteger,int,MathContext) is not applicable
+      (argument mismatch; String cannot be converted to BigInteger)
+Main.java:27: error: no suitable constructor found for FileInputStream(Path)
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(salesFile)))) {
+                                                                              ^
+    constructor FileInputStream.FileInputStream(String) is not applicable
+      (argument mismatch; Path cannot be converted to String)
+    constructor FileInputStream.FileInputStream(File) is not applicable
+      (argument mismatch; Path cannot be converted to File)
+    constructor FileInputStream.FileInputStream(FileDescriptor) is not applicable
+      (argument mismatch; Path cannot be converted to FileDescriptor)
+Main.java:55: error: no suitable constructor found for FileWriter(Path)
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(reportFile))) {
+                                                        ^
+    constructor FileWriter.FileWriter(String) is not applicable
+      (argument mismatch; Path cannot be converted to String)
+    constructor FileWriter.FileWriter(File) is not applicable
+      (argument mismatch; Path cannot be converted to File)
+    constructor FileWriter.FileWriter(FileDescriptor) is not applicable
+      (argument mismatch; Path cannot be converted to FileDescriptor)
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+3 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

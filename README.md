@@ -12,7 +12,8 @@ Granite models run locally through Ollama. No API keys and no cloud.
 
 Ten COBOL programs, three local models on an 8 GB Apple M1, up to 3 attempts each
 (first try at temperature 0, seed 42). Full tables: [`results/report.md`](results/report.md)
-(also as [HTML](results/report.html)).
+(also as [HTML](results/report.html)). **The write-up of where the models fail, across
+all 13 runs, is [`docs/findings.md`](docs/findings.md).**
 
 | | `qwen2.5-coder:7b` | `granite4:micro` (3B) | `granite4:tiny-h` (7B MoE) |
 |---|---|---|---|
@@ -108,13 +109,37 @@ Still no program passes. Why, from the artifacts:
   until Ollama aborted the generation (token repeat limit); the harness now scores that
   as a failed attempt instead of stopping the run.
 
+**File-based batch programs (Phase 3).** Four more programs in
+[`corpus/batch/`](corpus/batch/) read and write LINE SEQUENTIAL files and share record
+layouts through copybooks (a pay run, a head count with `SEARCH`, a transaction split
+into two output files, a control-break sales report). Each test case is a set of input
+files, and every output file is compared with GnuCOBOL's as well as stdout. Full tables:
+[`results/report-batch.md`](results/report-batch.md).
+
+| Final attempt | micro | tiny-h | tiny-h + helper | qwen | qwen + helper |
+|---|---|---|---|---|---|
+| Programs passing | 0 / 4 | 0 / 4 | 0 / 4 | 0 / 4 | 0 / 4 |
+| Compiles | 0 / 4 | 0 / 4 | 1 / 4 | 3 / 4 | 2 / 4 |
+| Test cases matched (of 119) | 0 | 0 | 0 | 0 | 0 |
+
+No translation matched any case, not even the one with an empty input file. One qwen
+translation created both output files and then deleted them before exiting.
+
+**Where they fail.** Classifying all 300 failed attempts
+([`cobol-bridge failures`](docs/findings.md)): Granite's attempts mostly do not compile
+(104 of 186), and 43 of those are just a missing import such as `BigDecimal`; another
+34 use floating point despite the rule. qwen's mostly compile and run but print
+the wrong format (81 of 114): field widths, leading zeros, signs. Repairs rarely help:
+74 of 100 translations ended at the same stage and case count they started at.
+
 **Fitting on 8 GB.** `granite4:micro` (2.1 GB) and `granite4:tiny-h` (4.4 GB) ran 100%
 on the GPU. `qwen2.5-coder:7b` (5.4 GB loaded) ran 85% GPU / 15% CPU, which is why it
 is the slowest. `tiny-h` is the fastest because only about 1B of its 7B parameters are
 active per token.
 
 Every number above comes from [`results/results.jsonl`](results/results.jsonl) (one
-record per program per run) and can be regenerated with `make eval`. The generated
+record per program per run) and can be regenerated with `make eval` and
+`make eval-batch`. The generated
 Java, explanations and repair feedback for each attempt are in
 [`results/artifacts/`](results/artifacts/).
 
@@ -165,7 +190,9 @@ ollama pull granite4:micro
 make doctor                    # checks every tool and prints versions
 make demo                      # translate + verify one program
 make eval                      # the whole corpus; MODEL=granite4:tiny-h to compare
-make report                    # results/report.md + report.html
+make eval-batch                # the file-based batch corpus
+make report                    # results/report*.md + .html, one set per corpus
+uv run cobol-bridge failures   # failed attempts by category
 ```
 
 `make test` runs the unit tests without Ollama (a scripted fake model drives the loop).
@@ -230,14 +257,16 @@ runs lint, type checks and the tests, including every corpus program under `cobc
 
 ```
 src/cobol_bridge/
-  cli.py            translate | eval | report
+  cli.py            translate | eval | report | failures
   llm/              provider interface, Ollama backend, fake backend, prompts
-  inputs/           DATA DIVISION parser and test-input generator
+  inputs/           DATA DIVISION parser, COPY and file I/O, test-input generator
   sandbox/          process-isolated compile/run, toolchain discovery
   pipeline/         static checks, output comparison, verification, repair loop
-  report/           JSONL storage, Markdown and HTML report
+  report/           JSONL storage, Markdown and HTML report, failure classifier
   runtime/          Pic.java, the COBOL data helper for --prompt-variant helpers
-corpus/             10 COBOL programs (see corpus/README.md)
+corpus/             10 COBOL programs (see corpus/README.md and SOURCES.md)
+corpus/batch/       4 file-based programs and their copybooks
+docs/findings.md    where the models fail, with numbers
 results/            results.jsonl and per-attempt artifacts
 tests/              unit tests (no Ollama needed)
 scripts/doctor.sh   toolchain check
@@ -245,10 +274,11 @@ scripts/doctor.sh   toolchain check
 
 ## Roadmap
 
-- **Next:** larger models where the hardware allows, several samples per program to
-  separate real effects from noise, and a repair loop that targets the first differing
-  line. (Formatting examples and a formatting helper: tried, see Results.)
-- **Phase 3:** file-based I/O programs, copybooks, and a write-up of where models fail.
+- **Done:** single-record corpus, repair strategies, formatting examples, the `Pic`
+  helper, file I/O with copybooks, and the failure analysis in `docs/findings.md`.
+- **Next:** add missing standard imports mechanically before compiling, several
+  samples per program to separate real effects from noise, repair feedback that points
+  at the first differing line and its field, and larger models where hardware allows.
 
 ## License
 

@@ -31,7 +31,10 @@ Record = dict[str, Any]
 NO_CODE = "no code in answer"
 ABORTED = "generation aborted (repetition)"
 FLOAT = "used floating point"
-C_SYMBOL = "compile: unknown symbol (invented API, missing import)"
+C_IMPORT = "compile: missing import"
+C_UNDECLARED = "compile: undeclared or out-of-scope variable"
+C_METHOD = "compile: method that does not exist (invented or wrong type)"
+C_SYMBOL = "compile: unknown symbol, other"
 C_TYPE = "compile: type error"
 C_SYNTAX = "compile: malformed Java"
 C_DUPLICATE = "compile: redefined the Pic helper"
@@ -40,7 +43,7 @@ R_EXCEPTION = "runtime exception"
 R_TIMEOUT = "timeout"
 M_LINES = "output: lines missing or extra"
 M_SPACING = "output: spacing / field width"
-M_ZEROS = "output: leading zeros or + sign dropped"
+M_ZEROS = "output: leading zeros or sign wrong"
 M_SCALE = "output: same digits, decimal point or grouping wrong"
 M_NUMBER = "output: wrong numeric value"
 M_TEXT = "output: wrong text"
@@ -50,6 +53,9 @@ ORDER = [
     NO_CODE,
     ABORTED,
     FLOAT,
+    C_IMPORT,
+    C_UNDECLARED,
+    C_METHOD,
     C_SYMBOL,
     C_TYPE,
     C_SYNTAX,
@@ -70,12 +76,72 @@ _SYNTAX = ("expected", "illegal character", "illegal start", "unclosed", "not a 
 _TYPE = ("incompatible types", "bad operand", "cannot be dereferenced", "cannot be applied")
 
 
+# Standard-library classes a translation commonly uses: "cannot find symbol" on one of
+# these means the import is missing, not that the class was invented.
+JDK_CLASSES = frozenset(
+    [
+        "BigDecimal",
+        "BigInteger",
+        "RoundingMode",
+        "MathContext",
+        "BufferedReader",
+        "BufferedWriter",
+        "InputStreamReader",
+        "FileReader",
+        "FileWriter",
+        "PrintWriter",
+        "IOException",
+        "File",
+        "Files",
+        "Path",
+        "Paths",
+        "List",
+        "ArrayList",
+        "Map",
+        "HashMap",
+        "LinkedHashMap",
+        "Set",
+        "HashSet",
+        "Arrays",
+        "Collections",
+        "Scanner",
+        "StandardCharsets",
+        "Locale",
+        "DecimalFormat",
+        "NumberFormat",
+        "Stream",
+        "Collectors",
+        "Optional",
+    ]
+)
+_SYMBOL = re.compile(r"symbol:\s+(class|variable|method)\s+(\w+)")
+
+
+def classify_symbol(errors: str) -> str:
+    """Sub-category of javac's first "cannot find symbol" error, from its symbol: line."""
+    lines = errors.splitlines()
+    start = next((i for i, line in enumerate(lines) if "cannot find symbol" in line), 0)
+    m = next((m for line in lines[start : start + 5] if (m := _SYMBOL.search(line))), None)
+    if m is None:
+        return C_SYMBOL
+    kind, name = m.groups()
+    if kind in ("class", "variable") and name in JDK_CLASSES:
+        return C_IMPORT
+    if kind == "variable":
+        return C_UNDECLARED
+    if kind == "method":
+        return C_METHOD
+    return C_SYMBOL
+
+
 def classify_compile(errors: str) -> str:
     first = next((line for line in errors.splitlines() if "error:" in line), errors)
     if "duplicate class: Pic" in first:
         return C_DUPLICATE
-    if "cannot find symbol" in first or "does not exist" in first:
-        return C_SYMBOL
+    if "cannot find symbol" in first:
+        return classify_symbol(errors)
+    if "does not exist" in first:
+        return C_IMPORT if "package" in first else C_SYMBOL
     if any(k in first for k in _TYPE):
         return C_TYPE
     if any(k in first for k in _SYNTAX):

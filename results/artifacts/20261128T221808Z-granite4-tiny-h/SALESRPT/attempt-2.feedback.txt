@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:33: error: cannot find symbol
+    private static void processSale(String line, BigDecimal parmMin, BufferedReader salesReader, BufferedWriter reportWriter, String prevRegion, int regionCount, BigDecimal regionTotal, BigDecimal grandTotal) throws IOException {
+                                                                                                 ^
+  symbol:   class BufferedWriter
+  location: class Main
+Main.java:61: error: cannot find symbol
+    private static void reportRegionBreak(BufferedWriter reportWriter, String region, int count, BigDecimal total) throws IOException {
+                                          ^
+  symbol:   class BufferedWriter
+  location: class Main
+Main.java:72: error: cannot find symbol
+    private static void reportSalesTotal(BufferedWriter reportWriter, int breaks, int skipped) throws IOException {
+                                         ^
+  symbol:   class BufferedWriter
+  location: class Main
+Main.java:15: error: cannot find symbol
+        BigDecimal parmMin = new BigDecimal(new Scanner(System.in).nextLine().trim().padToLength(7));
+                                                                                    ^
+  symbol:   method padToLength(int)
+  location: class String
+Main.java:18: error: cannot find symbol
+             BufferedWriter reportWriter = Files.newBufferedWriter(reportFile);
+             ^
+  symbol:   class BufferedWriter
+  location: class Main
+Main.java:19: error: cannot find symbol
+             BufferedWriter parmReader = Files.newBufferedWriter(parmFile)) {
+             ^
+  symbol:   class BufferedWriter
+  location: class Main
+Main.java:36: error: cannot find symbol
+        BigDecimal amount = new BigDecimal(line.substring(10, 17).trim().padToLength(7));
+                                                                        ^
+  symbol:   method padToLength(int)
+  location: class String
+Main.java:65: error: int cannot be dereferenced
+        reportWriter.write(count.toString());
+                                ^
+Main.java:75: error: int cannot be dereferenced
+        reportWriter.write(breaks.toString());
+... (30 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

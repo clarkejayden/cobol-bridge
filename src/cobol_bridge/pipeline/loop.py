@@ -102,6 +102,7 @@ class RunRecord:
     tests_passed: int = 0
     tests_total: int = 0
     cases_dropped: int = 0
+    cases_generated: int = 0  # cases kept after dropping COBOL failures: the fixed denominator
     repeated_repairs: int = 0
     prompt_tokens: int = 0
     completion_tokens: int = 0
@@ -208,6 +209,7 @@ def translate_program(
     outputs = tuple(spec.assign for spec in io.outputs)
     baseline = cobol_baseline(full, cases, tc, outputs)
     rec.cases_dropped = len(baseline.dropped)
+    rec.cases_generated = len(baseline.cases)
     log(f"{program}: {len(baseline.cases)} test cases ({len(baseline.dropped)} dropped)")
 
     def ask(messages: list[Message], params: GenerationParams = p) -> LLMResponse:

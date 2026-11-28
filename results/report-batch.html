@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cobol-bridge results: corpus/batch</title><style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:1100px;margin:2rem auto;
+padding:0 1rem;color:#1f2328}
+h1{font-size:1.6rem}h2{font-size:1.2rem;margin-top:2rem}
+table{border-collapse:collapse;margin:.5rem 0 1rem}
+th,td{border:1px solid #d0d7de;padding:.35rem .7rem;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{background:#f6f8fa}
+td.pass{background:#dafbe1}td.fail{background:#ffebe9}
+code{font-size:.9em}
+@media (prefers-color-scheme:dark){body{background:#0d1117;color:#e6edf3}
+th,td{border-color:#30363d}thead th{background:#161b22}
+td.pass{background:#033a16}td.fail{background:#4b1113}}
+</style></head>
+<body>
+<h1>cobol-bridge results: corpus/batch</h1>
+<p>Latest run per model and configuration (repair strategy, prompt variant).
+A program passes only if the Java output matches
+GnuCOBOL byte for byte on every generated input.</p>
+<h2>Summary</h2>
+<table><thead><tr><th></th><th><code>granite4:micro</code><br>fresh repair</th><th><code>granite4:tiny-h</code><br>fresh repair</th><th><code>granite4:tiny-h</code><br>fresh repair, helpers prompt</th><th><code>qwen2.5-coder:7b</code><br>fresh repair</th><th><code>qwen2.5-coder:7b</code><br>fresh repair, helpers prompt</th></tr></thead><tbody><tr><td>Pass rate, first try</td><td>0/4 (0%)</td><td>0/4 (0%)</td><td>0/4 (0%)</td><td>0/4 (0%)</td><td>0/4 (0%)</td></tr><tr><td>Pass rate, after repair</td><td>0/4 (0%)</td><td>0/4 (0%)</td><td>0/4 (0%)</td><td>0/4 (0%)</td><td>0/4 (0%)</td></tr><tr><td>Final attempt compiled</td><td>0/4 (0%)</td><td>0/4 (0%)</td><td>1/4 (25%)</td><td>3/4 (75%)</td><td>2/4 (50%)</td></tr><tr><td>Test cases passed (compiled programs)</td><td>0/0</td><td>0/0</td><td>0/31</td><td>0/90</td><td>0/59</td></tr><tr><td>Test cases passed (all generated)</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr><tr><td>Avg attempts</td><td>3.00</td><td>3.00</td><td>3.00</td><td>3.00</td><td>3.00</td></tr><tr><td>Repairs repeating previous code</td><td>4/8 (50%)</td><td>2/8 (25%)</td><td>2/8 (25%)</td><td>2/8 (25%)</td><td>2/8 (25%)</td></tr><tr><td>Avg LLM time / program</td><td>319 s</td><td>204 s</td><td>337 s</td><td>515 s</td><td>307 s</td></tr><tr><td>Tokens (whole corpus)</td><td>54,519</td><td>50,832</td><td>72,457</td><td>60,885</td><td>64,192</td></tr></tbody></table>
+<h2>Where attempts stopped</h2>
+<p>Every attempt (first try and repairs) by the stage it reached.</p>
+<table><thead><tr><th></th><th><code>granite4:micro</code><br>fresh repair</th><th><code>granite4:tiny-h</code><br>fresh repair</th><th><code>granite4:tiny-h</code><br>fresh repair, helpers prompt</th><th><code>qwen2.5-coder:7b</code><br>fresh repair</th><th><code>qwen2.5-coder:7b</code><br>fresh repair, helpers prompt</th></tr></thead><tbody><tr><td>wrong output / crash</td><td>0</td><td>0</td><td>2</td><td>8</td><td>5</td></tr><tr><td>compile error</td><td>9</td><td>9</td><td>7</td><td>4</td><td>7</td></tr><tr><td>used floating point</td><td>3</td><td>3</td><td>3</td><td>0</td><td>0</td></tr></tbody></table>
+<h2>Per program</h2>
+<p><code>PASS (n)</code>: passed on attempt n. <code>FAIL k/m</code>: compiled and ran,
+k of m cases matched.</p>
+<table><thead><tr><th></th><th><code>granite4:micro</code><br>fresh repair</th><th><code>granite4:tiny-h</code><br>fresh repair</th><th><code>granite4:tiny-h</code><br>fresh repair, helpers prompt</th><th><code>qwen2.5-coder:7b</code><br>fresh repair</th><th><code>qwen2.5-coder:7b</code><br>fresh repair, helpers prompt</th></tr></thead><tbody><tr><td>HEADCNT</td><td class="fail">FAIL: compile error</td><td class="fail">FAIL: compile error</td><td class="fail">FAIL: used floating point</td><td class="fail">FAIL 0/31</td><td class="fail">FAIL 0/31</td></tr><tr><td>PAYRUN</td><td class="fail">FAIL: used floating point</td><td class="fail">FAIL: used floating point</td><td class="fail">FAIL 0/31</td><td class="fail">FAIL 0/31</td><td class="fail">FAIL: compile error</td></tr><tr><td>SALESRPT</td><td class="fail">FAIL: compile error</td><td class="fail">FAIL: compile error</td><td class="fail">FAIL: compile error</td><td class="fail">FAIL: compile error</td><td class="fail">FAIL: compile error</td></tr><tr><td>TXNSPLIT</td><td class="fail">FAIL: compile error</td><td class="fail">FAIL: compile error</td><td class="fail">FAIL: compile error</td><td class="fail">FAIL 0/28</td><td class="fail">FAIL 0/28</td></tr></tbody></table>
+<h2>Runs</h2>
+<ul><li><code>20261128T215641Z-granite4-micro</code>: granite4:micro (fresh repair)</li><li><code>20261128T221808Z-granite4-tiny-h</code>: granite4:tiny-h (fresh repair)</li><li><code>20261128T223201Z-granite4-tiny-h-helpers</code>: granite4:tiny-h (fresh repair, helpers prompt)</li><li><code>20261128T225451Z-qwen2.5-coder-7b</code>: qwen2.5-coder:7b (fresh repair)</li><li><code>20261128T232948Z-qwen2.5-coder-7b-helpers</code>: qwen2.5-coder:7b (fresh repair, helpers prompt)</li></ul>
+</body></html>

@@ -99,7 +99,8 @@ def generated_cases(records: Iterable[Record]) -> dict[tuple[str, str], int]:
     known: dict[tuple[str, str], int] = {}
     for r in records:
         key = _case_key(r)
-        known[key] = max(known.get(key, 0), int(r["tests_total"]))
+        count = int(r.get("cases_generated") or r["tests_total"])
+        known[key] = max(known.get(key, 0), count)
     return known
 
 

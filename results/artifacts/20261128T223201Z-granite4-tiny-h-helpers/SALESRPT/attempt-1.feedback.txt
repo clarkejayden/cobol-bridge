@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:14: error: cannot find symbol
+        String minStr = new BufferedReader(new BufferedReader(new InputStreamReader(System.in))).readLine();
+                                                                  ^
+  symbol:   class InputStreamReader
+  location: class Main
+Main.java:24: error: cannot find symbol
+                    Main.WS_SKIPPED++;
+                        ^
+  symbol:   variable WS_SKIPPED
+  location: class Main
+Main.java:28: error: cannot find symbol
+                    if (!region.equals(Main.WS_PREV_REGION)) {
+                                           ^
+  symbol:   variable WS_PREV_REGION
+  location: class Main
+Main.java:29: error: cannot find symbol
+                        if (!Main.WS_PREV_REGION.equals(" ")) {
+                                 ^
+  symbol:   variable WS_PREV_REGION
+  location: class Main
+Main.java:32: error: cannot find symbol
+                        Main.WS_PREV_REGION = region;
+                            ^
+  symbol:   variable WS_PREV_REGION
+  location: class Main
+Main.java:34: error: cannot find symbol
+                    Main.WS_REGION_COUNT++;
+                        ^
+  symbol:   variable WS_REGION_COUNT
+  location: class Main
+Main.java:35: error: cannot find symbol
+                    Main.WS_REGION_TOTAL = Main.WS_REGION_TOTAL.add(amount);
+                        ^
+  symbol:   variable WS_REGION_TOTAL
+  location: class Main
+Main.java:35: error: cannot find symbol
+                    Main.WS_REGION_TOTAL = Main.WS_REGION_TOTAL.add(amount);
+                                               ^
+  symbol:   variable WS_REGION_TOTAL
+  location: class Main
+... (56 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.
