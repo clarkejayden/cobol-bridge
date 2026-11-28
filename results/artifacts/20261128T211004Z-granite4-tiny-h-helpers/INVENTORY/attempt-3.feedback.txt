@@ -1,0 +1,11 @@
+The Java program does not compile. javac reported:
+```
+Pic.java:22: error: duplicate class: Pic
+public final class Pic {
+             ^
+Main.java:79: error: variable line is already defined in method main(String[])
+            String line = String.format("%-5s %-2s %-6s %-2s %-6s %-2s %-6s %-2s %-6s %-2s %-6s %-2s %-6s %-2s %-7s",
+                   ^
+2 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

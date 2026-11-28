@@ -1,0 +1,18 @@
+The Java program does not compile. javac reported:
+```
+Pic.java:22: error: duplicate class: Pic
+public final class Pic {
+             ^
+Main.java:57: error: incompatible types: String cannot be converted to BigDecimal
+            String qtyStr = formatNumeric(qty, "9(6)");
+                                          ^
+Main.java:58: error: incompatible types: String cannot be converted to BigDecimal
+            String costStr = formatNumeric(cost, "9(4)V99");
+                                           ^
+Main.java:59: error: variable line is already defined in method main(String[])
+            String line = String.format("%-5s %-2s %-6s %-2s %-6s %-2s %-6s %-2s %-6s %-2s %-6s %-2s %-6s %-2s %-7s",
+                   ^
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+4 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

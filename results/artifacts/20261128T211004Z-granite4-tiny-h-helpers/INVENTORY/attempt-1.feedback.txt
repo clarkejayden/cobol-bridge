@@ -1,0 +1,29 @@
+The Java program does not compile. javac reported:
+```
+Pic.java:22: error: duplicate class: Pic
+public final class Pic {
+             ^
+Main.java:8: error: cannot find symbol
+        String line = new BufferedReader(new InputStreamReader(System.in)).readLine();
+                                             ^
+  symbol:   class InputStreamReader
+  location: class Main
+Main.java:56: error: incompatible types: String cannot be converted to BigDecimal
+            String qtyStr = formatNumeric(qty, "9(6)");
+                                          ^
+Main.java:57: error: incompatible types: String cannot be converted to BigDecimal
+            String costStr = formatNumeric(cost, "9(4)V99");
+                                           ^
+Main.java:59: error: incompatible types: String cannot be converted to BigDecimal
+            String qtyValueStr = formatNumeric(qty, "9(6)");
+                                               ^
+Main.java:60: error: incompatible types: String cannot be converted to BigDecimal
+            String costValueStr = formatNumeric(cost, "9(4)V99");
+                                                ^
+Main.java:61: error: variable line is already defined in method main(String[])
+            String line = String.format("%-5s %-2s %-6s %-2s %-6s %-2s %-6s %-2s %-6s %-2s %-6s %-2s %-6s %-2s %-7s",
+                   ^
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+7 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

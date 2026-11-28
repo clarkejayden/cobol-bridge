@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:8: error: cannot find symbol
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+                                                       ^
+  symbol:   class InputStreamReader
+  location: class Main
+Main.java:25: error: no suitable constructor found for BigDecimal(BigDecimal)
+            String state = Pic.show(new BigDecimal(Pic.num(line.substring(0, 2), "XX")), "XX");
+                                    ^
+    constructor BigDecimal.BigDecimal(char[]) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to char[])
+    constructor BigDecimal.BigDecimal(String) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to String)
+    constructor BigDecimal.BigDecimal(double) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to double)
+    constructor BigDecimal.BigDecimal(BigInteger) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to BigInteger)
+    constructor BigDecimal.BigDecimal(int) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to int)
+    constructor BigDecimal.BigDecimal(long) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to long)
+Main.java:26: error: no suitable constructor found for BigDecimal(BigDecimal)
+            String ratePct = Pic.show(new BigDecimal(Pic.num(line.substring(6, 8), "99V99")), "99V99");
+                                      ^
+    constructor BigDecimal.BigDecimal(char[]) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to char[])
+    constructor BigDecimal.BigDecimal(String) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to String)
+    constructor BigDecimal.BigDecimal(double) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to double)
+    constructor BigDecimal.BigDecimal(BigInteger) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to BigInteger)
+    constructor BigDecimal.BigDecimal(int) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to int)
+    constructor BigDecimal.BigDecimal(long) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to long)
+Main.java:39: error: no suitable constructor found for BigDecimal(BigDecimal)
+        BigDecimal tax = isExempt ? BigDecimal.ZERO : inAmountBD.multiply(new BigDecimal(Pic.show(new BigDecimal(Pic.num(line.substring(6, 8), "99V99")), "99V99"))).divide(new BigDecimal("100"), RoundingMode.HALF_UP);
+                                                                                                  ^
+    constructor BigDecimal.BigDecimal(char[]) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to char[])
+... (12 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

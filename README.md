@@ -74,6 +74,40 @@ examples address still appear in the diffs, e.g. `COMMAS 0` for `00` and `[]` fo
 three ended on floating point. Each figure is one sample per program, so
 differences of a few cases are within run-to-run noise.
 
+**A formatting helper.** The next step took formatting away from the model.
+[`Pic.java`](src/cobol_bridge/runtime/Pic.java) implements COBOL data representation:
+`Pic.num` reads an input field, `Pic.fit` / `Pic.overflows` store a value the way MOVE
+and COMPUTE do, and `Pic.show` returns the exact DISPLAY text, for any PIC string. It is
+checked against GnuCOBOL on ~2,400 generated (PIC, value) cases per seed
+([`tests/test_pic.py`](tests/test_pic.py)), including GnuCOBOL's own overflow quirks;
+one quirk (a trailing sign on a negative value that truncates to zero) is documented
+rather than copied. With `--prompt-variant helpers` the prompt documents the API and
+`Pic.java` is compiled with the translation. This changes the task: the model now has
+to write only the logic, so these columns are not directly comparable with the
+plain-translation ones.
+
+| | `qwen2.5-coder:7b` | | | `granite4:tiny-h` | | |
+|---|---|---|---|---|---|---|
+| | base | examples | **helper** | base | examples | **helper** |
+| Programs passing | 0 / 10 | 0 / 10 | **0 / 10** | 0 / 10 | 0 / 10 | **0 / 10** |
+| Final attempt compiles | 9 / 10 | 9 / 10 | 9 / 10 | 6 / 10 | 3 / 10 | 5 / 10 |
+| Test cases matched (of 271) | 21 | 35 | 26 | 6 | 6 | 6 |
+| Final attempt calls `Pic` | | | 8 / 10 | | | 4 / 10 |
+
+Still no program passes. Why, from the artifacts:
+
+- **The helper is used only partly.** qwen called `Pic` in 8 of 10 programs, and its
+  money fields now match COBOL, but it printed integer counters straight from a Java
+  `int` (`YEARS 0` for COBOL's `YEARS 00`).
+- **The rest is logic.** LEDGER omits its header lines, CSVSPLIT gets UNSTRING field
+  lengths wrong, NAMES gets INSPECT/STRING handling wrong: errors no formatting library
+  can fix.
+- **`tiny-h` re-implements the helper instead of calling it.** 11 of its 30 attempts
+  defined their own `class Pic` despite the instruction (qwen: 0 of 30), which fails
+  with `duplicate class: Pic`. On INTEREST it got stuck repeating `9`s while doing so
+  until Ollama aborted the generation (token repeat limit); the harness now scores that
+  as a failed attempt instead of stopping the run.
+
 **Fitting on 8 GB.** `granite4:micro` (2.1 GB) and `granite4:tiny-h` (4.4 GB) ran 100%
 on the GPU. `qwen2.5-coder:7b` (5.4 GB loaded) ran 85% GPU / 15% CPU, which is why it
 is the slowest. `tiny-h` is the fastest because only about 1B of its 7B parameters are
@@ -201,7 +235,8 @@ src/cobol_bridge/
   inputs/           DATA DIVISION parser and test-input generator
   sandbox/          process-isolated compile/run, toolchain discovery
   pipeline/         static checks, output comparison, verification, repair loop
-  report/           JSONL storage
+  report/           JSONL storage, Markdown and HTML report
+  runtime/          Pic.java, the COBOL data helper for --prompt-variant helpers
 corpus/             10 COBOL programs (see corpus/README.md)
 results/            results.jsonl and per-attempt artifacts
 tests/              unit tests (no Ollama needed)
@@ -212,7 +247,7 @@ scripts/doctor.sh   toolchain check
 
 - **Next:** larger models where the hardware allows, several samples per program to
   separate real effects from noise, and a repair loop that targets the first differing
-  line. (Formatting examples in the prompt: tried, see Results.)
+  line. (Formatting examples and a formatting helper: tried, see Results.)
 - **Phase 3:** file-based I/O programs, copybooks, and a write-up of where models fail.
 
 ## License

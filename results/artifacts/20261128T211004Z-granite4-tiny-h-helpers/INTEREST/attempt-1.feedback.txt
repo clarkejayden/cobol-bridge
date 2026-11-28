@@ -1,0 +1,1 @@
+The answer was cut off by the model server (prediction aborted, token repeat limit reached): it kept repeating the same text. Write the complete program again, concisely, in one ```java block.

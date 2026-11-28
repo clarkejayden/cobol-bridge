@@ -1,0 +1,10 @@
+The Java program uses floating point, which cannot represent COBOL decimals exactly:
+- line 56: floating-point literal: wsGross = wsOtHours.multiply(BigDecimal.valueOf(inRateInt / 100.0));
+- line 58: floating-point literal: BigDecimal rate = BigDecimal.valueOf(inRateInt / 100.0);
+- line 59: floating-point literal: BigDecimal regRate = BigDecimal.valueOf(inRateInt / 100.0);
+- line 60: floating-point literal: BigDecimal otRate = BigDecimal.valueOf(inRateInt / 100.0).multiply(BigDecimal.valueOf(1.5));
+- line 70: floating-point literal: tax = grossCopy.multiply(BigDecimal.valueOf(0.10));
+- line 73: floating-point literal: .add(grossCopy.subtract(BigDecimal.valueOf(500)).multiply(BigDecimal.valueOf(0.20)));
+- line 76: floating-point literal: .add(grossCopy.subtract(BigDecimal.valueOf(1500)).multiply(BigDecimal.valueOf(0.30)));
+- line 81: floating-point literal: BigDecimal[] benefits = {BigDecimal.valueOf(45.50), BigDecimal.valueOf(12.25), BigDecimal.ZERO};
+Use java.math.BigDecimal with explicit scale and RoundingMode instead, and return the complete corrected program in one ```java block.
