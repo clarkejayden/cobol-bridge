@@ -4,11 +4,19 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from cobol_bridge.llm.base import GenerationParams, LLMError, LLMResponse, Message
+from cobol_bridge.llm.base import (
+    GenerationAborted,
+    GenerationParams,
+    LLMError,
+    LLMResponse,
+    Message,
+)
 
 
 class FakeProvider:
-    def __init__(self, replies: Iterable[str], model: str = "fake-model") -> None:
+    def __init__(
+        self, replies: Iterable[str | GenerationAborted], model: str = "fake-model"
+    ) -> None:
         self._replies = list(replies)
         self._model = model
         self.calls: list[list[Message]] = []
@@ -28,5 +36,7 @@ class FakeProvider:
         if not self._replies:
             raise LLMError("FakeProvider ran out of scripted replies")
         text = self._replies.pop(0)
+        if isinstance(text, GenerationAborted):
+            raise text
         prompt_tokens = sum(len(m.content.split()) for m in messages)
         return LLMResponse(text, prompt_tokens, len(text.split()), latency_s=0.0)

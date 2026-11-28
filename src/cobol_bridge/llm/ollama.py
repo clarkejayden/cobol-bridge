@@ -8,13 +8,30 @@ from typing import Any
 
 import httpx
 
-from cobol_bridge.llm.base import GenerationParams, LLMError, LLMResponse, Message
+from cobol_bridge.llm.base import (
+    GenerationAborted,
+    GenerationParams,
+    LLMError,
+    LLMResponse,
+    Message,
+)
 
 DEFAULT_HOST = "http://localhost:11434"
 REQUEST_TIMEOUT_S = 900.0
 # Waits before retrying a request that failed with a 5xx or a dropped connection.
 # Requests are seeded, so a retry asks for the same completion again.
 RETRY_DELAYS_S = (10.0, 30.0)
+# Ollama errors caused by what the model generated: retrying the seeded request
+# would only reproduce them, so they are reported as GenerationAborted.
+_ABORT_MARKERS = ("token repeat limit",)
+
+
+def _error_message(resp: httpx.Response) -> str:
+    try:
+        body = resp.json()
+    except ValueError:
+        return resp.text.strip()
+    return str(body.get("error", "")) if isinstance(body, dict) else ""
 
 
 class OllamaProvider:
@@ -94,15 +111,18 @@ class OllamaProvider:
                 resp.raise_for_status()
                 return resp, start
             except httpx.HTTPStatusError as exc:
+                detail = _error_message(exc.response)
+                if any(marker in detail for marker in _ABORT_MARKERS):
+                    raise GenerationAborted(detail) from exc
                 transient = exc.response.status_code >= 500
-                error: httpx.HTTPError = exc
+                error: httpx.HTTPError | str = f"{exc} ({detail})" if detail else exc
             except (httpx.ConnectError, httpx.ReadError, httpx.RemoteProtocolError) as exc:
                 transient = True
                 error = exc
             except httpx.HTTPError as exc:
                 raise LLMError(f"Ollama request failed: {exc}") from exc
             if not transient or delay is None:
-                raise LLMError(f"Ollama request failed: {error}") from error
+                raise LLMError(f"Ollama request failed: {error}")
             self.retries += 1
             time.sleep(delay)
         raise AssertionError("unreachable")

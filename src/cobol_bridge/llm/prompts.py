@@ -174,6 +174,8 @@ def repair(request: str, previous: str, feedback: str) -> str:
     The failing code is quoted in the user turn rather than replayed as the
     model's own answer, which small models tend to repeat verbatim.
     """
+    if not previous.strip():
+        return f"{request}\n\nA previous attempt at this translation failed. {feedback}\n"
     return (
         f"{request}\n\n"
         "A previous translation of this program failed:\n"
@@ -219,6 +221,13 @@ def repair_runtime(record: bytes, detail: str) -> str:
         f"The Java program failed at run time for this input record:\n```\n{shown}\n```\n"
         f"```\n{detail}\n```\n"
         "Fix it and return the complete corrected program in one ```java block."
+    )
+
+
+def repair_aborted(reason: str) -> str:
+    return (
+        f"The answer was cut off by the model server ({reason}): it kept repeating the "
+        "same text. Write the complete program again, concisely, in one ```java block."
     )
 
 

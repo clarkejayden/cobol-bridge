@@ -13,7 +13,13 @@ from typing import Any
 from cobol_bridge.inputs.generator import generate_cases
 from cobol_bridge.inputs.picparse import accepted_record
 from cobol_bridge.llm import prompts
-from cobol_bridge.llm.base import GenerationParams, LLMProvider, LLMResponse, Message
+from cobol_bridge.llm.base import (
+    GenerationAborted,
+    GenerationParams,
+    LLMProvider,
+    LLMResponse,
+    Message,
+)
 from cobol_bridge.pipeline.verify import (
     Baseline,
     Stage,
@@ -197,7 +203,12 @@ def translate_program(
     log(f"{program}: {len(baseline.cases)} test cases ({len(baseline.dropped)} dropped)")
 
     def ask(messages: list[Message], params: GenerationParams = p) -> LLMResponse:
-        resp = provider.chat(messages, params)
+        try:
+            resp = provider.chat(messages, params)
+        except GenerationAborted as exc:
+            # The model's output made the server give up: a failed answer, not a crash.
+            log(f"{program}: generation aborted: {exc}")
+            return LLMResponse("", 0, 0, 0.0, aborted=str(exc))
         rec.prompt_tokens += resp.prompt_tokens
         rec.completion_tokens += resp.completion_tokens
         rec.llm_latency_s += resp.latency_s
@@ -223,22 +234,23 @@ def translate_program(
     for attempt in range(1, cfg.max_attempts + 1):
         params = cfg.attempt_params(attempt)
         resp = ask(messages, params)
-        java = prompts.extract_java(resp.text)
-        art.write(f"attempt-{attempt}.java", java or resp.text)
+        java = None if resp.aborted else prompts.extract_java(resp.text)
+        art.write(
+            f"attempt-{attempt}.java",
+            f"(generation aborted: {resp.aborted})\n" if resp.aborted else java or resp.text,
+        )
         vr = verify_java(java, baseline, tc, support)
         repeated = attempt > 1 and _same_code(java, previous)
         rec.repeated_repairs += repeated
-        _record_attempt(rec, attempt, vr, resp, params, repeated)
-        log(
-            f"{program}: attempt {attempt}: {vr.stage} {vr.passed}/{vr.total} "
-            f"{_failure_summary(vr)}".rstrip()
-        )
+        failure = f"generation aborted: {resp.aborted}" if resp.aborted else _failure_summary(vr)
+        _record_attempt(rec, attempt, vr, resp, params, repeated, failure)
+        log(f"{program}: attempt {attempt}: {vr.stage} {vr.passed}/{vr.total} {failure}".rstrip())
         if vr.stage is Stage.PASSED:
             rec.passed = True
             rec.passed_first_try = attempt == 1
             art.write("Main.java", java or "")
             break
-        feedback = feedback_for(vr)
+        feedback = prompts.repair_aborted(resp.aborted) if resp.aborted else feedback_for(vr)
         art.write(f"attempt-{attempt}.feedback.txt", feedback)
         previous = java
         if cfg.repair_strategy == "replay":
@@ -266,6 +278,7 @@ def _record_attempt(
     resp: LLMResponse,
     params: GenerationParams,
     repeated: bool,
+    failure: str,
 ) -> None:
     rec.attempts = attempt
     rec.final_stage = str(vr.stage)
@@ -279,7 +292,7 @@ def _record_attempt(
             compile_ok=vr.compile_ok,
             tests_passed=vr.passed,
             tests_total=vr.total,
-            failure=_failure_summary(vr),
+            failure=failure,
             repeated_code=repeated,
             temperature=params.temperature,
             seed=params.seed,

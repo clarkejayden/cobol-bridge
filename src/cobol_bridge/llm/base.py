@@ -16,6 +16,14 @@ class LLMError(RuntimeError):
     """The provider could not produce a response."""
 
 
+class GenerationAborted(LLMError):
+    """The model's own output made the server stop generating (e.g. endless repetition).
+
+    This is a property of the answer, not of the infrastructure: the pipeline
+    records it as a failed attempt instead of stopping the run.
+    """
+
+
 @dataclass(frozen=True)
 class Message:
     role: Role
@@ -38,6 +46,7 @@ class LLMResponse:
     prompt_tokens: int
     completion_tokens: int
     latency_s: float
+    aborted: str = ""  # set when generation was stopped (GenerationAborted); text is ""
 
 
 class LLMProvider(Protocol):

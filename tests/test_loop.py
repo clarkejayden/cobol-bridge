@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from cobol_bridge.llm.base import GenerationAborted
 from cobol_bridge.llm.fake import FakeProvider
 from cobol_bridge.pipeline.loop import PipelineConfig, RunRecord, translate_program
 from cobol_bridge.sandbox.toolchain import Toolchain
@@ -69,6 +70,18 @@ def test_helpers_variant_compiles_pic_with_translation(
 def test_pic_translation_fails_without_helper(toolchain: Toolchain, tmp_path: Path) -> None:
     rec, _ = run([java("pic")], toolchain, tmp_path, attempts=1)
     assert rec.final_stage == "compile"  # Pic is only provided by the helpers variant
+
+
+def test_aborted_generation_is_a_failed_attempt(toolchain: Toolchain, tmp_path: Path) -> None:
+    abort = GenerationAborted("prediction aborted, token repeat limit reached")
+    provider = FakeProvider(["It computes sales tax.", abort, java("correct")])
+    cfg = PipelineConfig(artifacts_dir=tmp_path)
+    rec = translate_program(PROGRAM, provider, toolchain, cfg, run_id="test")
+    assert rec.passed and rec.attempts == 2
+    first = rec.attempt_log[0]
+    assert first.stage == "no_code" and first.failure.startswith("generation aborted")
+    repair = provider.calls[2][-1].content
+    assert "cut off by the model server" in repair and "```java\n\n```" not in repair
 
 
 def test_repairs_compile_error_then_wrong_output(toolchain: Toolchain, tmp_path: Path) -> None:
