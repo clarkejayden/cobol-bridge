@@ -26,6 +26,7 @@ class RunSummary:
     model: str
     repair_strategy: str
     prompt_variant: str
+    fixes: str  # enabled harness fixes joined with "+", "" for none
     programs: int
     passed_first_try: int
     passed: int
@@ -48,6 +49,8 @@ class RunSummary:
     @property
     def config(self) -> str:
         extra = "" if self.prompt_variant == "base" else f", {self.prompt_variant} prompt"
+        if self.fixes:
+            extra += f", fixes: {self.fixes.replace('+', ', ')}"
         return f"{self.repair_strategy} repair{extra}"
 
 
@@ -57,6 +60,16 @@ def _strategy(r: Record) -> str:
 
 def _variant(r: Record) -> str:
     return str(r.get("prompt_variant", "base"))
+
+
+def fixes_of(r: Record) -> str:
+    """The harness fixes a record's run enabled, as ``imports+prose``; "" for none."""
+    return "+".join(sorted(r.get("fixes") or []))
+
+
+def config_key(r: Record) -> tuple[str, str, str, str]:
+    """What makes two runs the same configuration: model, repair, prompt, fixes."""
+    return r["model"], _strategy(r), _variant(r), fixes_of(r)
 
 
 def corpus_of(r: Record) -> str:
@@ -120,6 +133,7 @@ def summarise(
         model=records[0]["model"],
         repair_strategy=_strategy(records[0]),
         prompt_variant=_variant(records[0]),
+        fixes=fixes_of(records[0]),
         programs=n,
         passed_first_try=sum(bool(r["passed_first_try"]) for r in records),
         passed=sum(bool(r["passed"]) for r in records),
@@ -149,9 +163,9 @@ def select_runs(
     if run_ids:
         chosen = [rid for rid in run_ids if rid in by_run]
     else:
-        latest: dict[tuple[str, str, str], str] = {}
+        latest: dict[tuple[str, str, str, str], str] = {}
         for rid, recs in by_run.items():
-            key = (recs[0]["model"], _strategy(recs[0]), _variant(recs[0]))
+            key = config_key(recs[0])
             if rid > latest.get(key, ""):
                 latest[key] = rid
         chosen = list(latest.values())
@@ -238,7 +252,7 @@ def render_markdown(runs: list[RunSummary], corpus: str = "corpus") -> str:
     parts = [
         "# cobol-bridge results" + ("" if corpus == "corpus" else f": `{corpus}`"),
         "",
-        "Latest run per model and configuration (repair strategy, prompt variant). "
+        "Latest run per model and configuration (repair strategy, prompt variant, harness fixes). "
         "A program passes only if the Java output matches GnuCOBOL byte for byte on every "
         "generated input.",
         "",
@@ -313,7 +327,7 @@ def render_html(runs: list[RunSummary], corpus: str = "corpus") -> str:
 <title>{html.escape(title)}</title><style>{_CSS}</style></head>
 <body>
 <h1>{html.escape(title)}</h1>
-<p>Latest run per model and configuration (repair strategy, prompt variant).
+<p>Latest run per model and configuration (repair strategy, prompt variant, harness fixes).
 A program passes only if the Java output matches
 GnuCOBOL byte for byte on every generated input.</p>
 <h2>Summary</h2>

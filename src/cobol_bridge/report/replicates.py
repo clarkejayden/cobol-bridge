@@ -2,7 +2,7 @@
 
 A change counts as an improvement only if it beats the spread between seeds
 of the same baseline configuration. Runs are grouped by model, repair
-strategy and prompt variant; within a group, only complete runs (every
+strategy, prompt variant and harness fixes; within a group, only complete runs (every
 program of the corpus) are used, and the latest run per seed.
 """
 
@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from cobol_bridge.report.render import RunSummary, generated_cases, summarise
+from cobol_bridge.report.render import RunSummary, config_key, generated_cases, summarise
 
 Record = dict[str, Any]
 
@@ -27,10 +27,6 @@ class Replicates:
     runs: list[RunSummary]  # one per seed, in seed order
 
 
-def _key(r: Record) -> tuple[str, str, str]:
-    return r["model"], str(r.get("repair_strategy", "replay")), str(r.get("prompt_variant", "base"))
-
-
 def group_replicates(records: Iterable[Record], artifacts: Path | None = None) -> list[Replicates]:
     """Configurations that were run with at least two seeds."""
     records = list(records)
@@ -39,13 +35,13 @@ def group_replicates(records: Iterable[Record], artifacts: Path | None = None) -
     for r in records:
         by_run[r["run_id"]].append(r)
     generated = generated_cases(records)
-    groups: dict[tuple[str, str, str], dict[int, str]] = defaultdict(dict)
+    groups: dict[tuple[str, str, str, str], dict[int, str]] = defaultdict(dict)
     for rid, recs in by_run.items():
         if {r["program"] for r in recs} != programs:
             continue  # an interrupted or partial run
         seed = int(recs[0]["seed"])
-        latest = groups[_key(recs[0])].get(seed, "")
-        groups[_key(recs[0])][seed] = max(rid, latest)
+        latest = groups[config_key(recs[0])].get(seed, "")
+        groups[config_key(recs[0])][seed] = max(rid, latest)
     out: list[Replicates] = []
     for _, seeds in sorted(groups.items()):
         if len(seeds) < 2:

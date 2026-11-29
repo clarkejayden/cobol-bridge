@@ -189,7 +189,12 @@ def diagnose_record(
         elif a["stage"] == "no_code":
             stage, passed, total, tags = "no_code", 0, 0, [Tag(f.NO_CODE)]
         else:
-            vr = verify_java(text, program.baseline, tc, support, max_error_lines=100_000)
+            # The saved code is what was verified, after any harness fixes; re-run
+            # it with the same fixes so the stage matches the record.
+            fixes = tuple(record.get("fixes") or ())
+            vr = verify_java(
+                text, program.baseline, tc, support, max_error_lines=100_000, fixes=fixes
+            )
             stage, passed, total = str(vr.stage), vr.passed, vr.total
             tags = verify_tags(vr, program.baseline, program.layouts)
         out.append(

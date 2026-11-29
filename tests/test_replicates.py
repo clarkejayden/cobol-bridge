@@ -74,3 +74,16 @@ def test_program_grid() -> None:
     grid = render_program_grid(group_replicates(records))
     assert "| `P1` | pass 0/2 · 3 to 5 of 10 |" in grid
     assert "| `P2` | pass 1/2 · 10 of 10 |" in grid
+
+
+def test_harness_fixes_are_their_own_configuration() -> None:
+    fixed = [
+        {**r, "fixes": ["prose", "imports"]}
+        for r in [*runs(42, "f1", (8, 8)), *runs(43, "f2", (9, 9))]
+    ]
+    records = [*runs(42, "r1", (3, 4)), *runs(43, "r2", (5, 0)), *fixed]
+    groups = group_replicates(records)
+    assert [(g.config, [r.cases_passed for r in g.runs]) for g in groups] == [
+        ("fresh repair", [7, 5]),
+        ("fresh repair, fixes: imports, prose", [16, 18]),
+    ]

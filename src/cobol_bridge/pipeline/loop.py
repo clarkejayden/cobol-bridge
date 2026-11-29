@@ -20,6 +20,7 @@ from cobol_bridge.llm.base import (
     LLMResponse,
     Message,
 )
+from cobol_bridge.pipeline.fixes import FLOAT_HINTS
 from cobol_bridge.pipeline.verify import (
     Baseline,
     Stage,
@@ -50,6 +51,8 @@ class PipelineConfig:
     # "base": the translation rules only; "examples": plus worked DISPLAY examples;
     # "helpers": plus the Pic helper class, compiled with the translation.
     prompt_variant: str = "base"
+    # Deterministic harness fixes (pipeline.fixes): "imports", "prose", "float-hints".
+    fixes: tuple[str, ...] = ()
 
     def attempt_params(self, attempt: int) -> GenerationParams:
         """Sampling settings for one attempt (repairs differ only under "fresh")."""
@@ -74,6 +77,8 @@ class AttemptRecord:
     prompt_tokens: int
     completion_tokens: int
     llm_latency_s: float
+    fixes_applied: list[str] = field(default_factory=list)  # what harness fixes changed
+    stage_before_fixes: str = ""  # where the model's own code stopped, if a fix changed it
 
 
 @dataclass
@@ -94,6 +99,7 @@ class RunRecord:
     repair_temperature: float = 0.0
     prompt_variant: str = "base"
     corpus: str = "corpus"  # the directory the program came from, e.g. corpus/batch
+    fixes: list[str] = field(default_factory=list)  # harness fixes enabled for this run
     attempts: int = 0
     passed: bool = False
     passed_first_try: bool = False
@@ -135,11 +141,13 @@ def _failure_summary(vr: VerifyResult) -> str:
     return f"{bad.kind} on {vr.total - vr.passed}/{vr.total} cases (first: {bad.name})"
 
 
-def feedback_for(vr: VerifyResult) -> str:
+def feedback_for(vr: VerifyResult, fixes: tuple[str, ...] = ()) -> str:
     """The repair prompt for a failed verification."""
     if vr.stage is Stage.NO_CODE:
         return prompts.repair_no_code()
     if vr.stage is Stage.STATIC:
+        if FLOAT_HINTS in fixes:
+            return prompts.repair_static_hints(vr.static_violations)
         return prompts.repair_static(vr.static_violations)
     if vr.stage is Stage.COMPILE:
         return prompts.repair_compile(vr.compile_errors)
@@ -197,6 +205,7 @@ def translate_program(
             cfg.repair_temperature if cfg.repair_strategy == "fresh" else p.temperature
         ),
         prompt_variant=cfg.prompt_variant,
+        fixes=sorted(cfg.fixes),
         source_sha256=_sha(full.encode()),
     )
     art = _Artifacts(cfg.artifacts_dir / program if cfg.artifacts_dir else None)
@@ -247,11 +256,15 @@ def translate_program(
         params = cfg.attempt_params(attempt)
         resp = ask(messages, params)
         java = None if resp.aborted else prompts.extract_java(resp.text)
+        vr = verify_java(java, baseline, tc, support, fixes=cfg.fixes)
+        if vr.fixes_applied:
+            # The model's own code is kept beside the fixed code that was verified.
+            art.write(f"attempt-{attempt}.model.java", java or "")
+            java = vr.java
         art.write(
             f"attempt-{attempt}.java",
             f"(generation aborted: {resp.aborted})\n" if resp.aborted else java or resp.text,
         )
-        vr = verify_java(java, baseline, tc, support)
         repeated = attempt > 1 and _same_code(java, previous)
         rec.repeated_repairs += repeated
         failure = f"generation aborted: {resp.aborted}" if resp.aborted else _failure_summary(vr)
@@ -262,7 +275,9 @@ def translate_program(
             rec.passed_first_try = attempt == 1
             art.write("Main.java", java or "")
             break
-        feedback = prompts.repair_aborted(resp.aborted) if resp.aborted else feedback_for(vr)
+        feedback = (
+            prompts.repair_aborted(resp.aborted) if resp.aborted else feedback_for(vr, cfg.fixes)
+        )
         art.write(f"attempt-{attempt}.feedback.txt", feedback)
         previous = java
         if cfg.repair_strategy == "replay":
@@ -318,6 +333,8 @@ def _record_attempt(
             prompt_tokens=resp.prompt_tokens,
             completion_tokens=resp.completion_tokens,
             llm_latency_s=round(resp.latency_s, 2),
+            fixes_applied=vr.fixes_applied,
+            stage_before_fixes=vr.stage_before_fixes,
         )
     )
 

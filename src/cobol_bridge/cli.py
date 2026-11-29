@@ -13,6 +13,7 @@ import typer
 from cobol_bridge.llm.base import GenerationParams, LLMError
 from cobol_bridge.llm.ollama import OllamaProvider
 from cobol_bridge.llm.prompts import PROMPT_VARIANTS
+from cobol_bridge.pipeline.fixes import FIXES, IMPORTS, PROSE
 from cobol_bridge.pipeline.loop import PipelineConfig, RunRecord, translate_program
 from cobol_bridge.report.diagnose import (
     AttemptDiagnosis,
@@ -22,7 +23,15 @@ from cobol_bridge.report.diagnose import (
     render,
 )
 from cobol_bridge.report.failures import failures, render_table
-from cobol_bridge.report.render import corpus_of, render_html, render_markdown, select_runs
+from cobol_bridge.report.fixcheck import FixOutcome, check_record
+from cobol_bridge.report.fixcheck import render as render_fixcheck
+from cobol_bridge.report.render import (
+    corpus_of,
+    fixes_of,
+    render_html,
+    render_markdown,
+    select_runs,
+)
 from cobol_bridge.report.replicates import (
     group_replicates,
     render_program_grid,
@@ -56,6 +65,13 @@ RepairOpt = Annotated[
     ),
 ]
 RepairTempOpt = Annotated[float, typer.Option(help="Temperature for repair attempts (fresh).")]
+FixOpt = Annotated[
+    list[str] | None,
+    typer.Option(
+        "--fix",
+        help="Harness fix to enable (repeatable): imports, prose, float-hints.",
+    ),
+]
 VariantOpt = Annotated[
     str,
     typer.Option(
@@ -68,9 +84,11 @@ def _echo(msg: str) -> None:
     typer.echo(msg, err=True)
 
 
-def _run_id(model: str, variant: str = "base") -> str:
+def _run_id(model: str, variant: str = "base", fixes: tuple[str, ...] = ()) -> str:
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     suffix = "" if variant == "base" else f"-{variant}"
+    if fixes:
+        suffix += "-fix-" + "-".join(fixes)
     return f"{stamp}-{re.sub(r'[^A-Za-z0-9.]+', '-', model)}{suffix}"
 
 
@@ -114,7 +132,12 @@ def _config(
     repair_strategy: str,
     repair_temperature: float,
     prompt_variant: str,
+    fixes: tuple[str, ...] = (),
 ) -> PipelineConfig:
+    unknown = [f for f in fixes if f not in FIXES]
+    if unknown:
+        _echo(f"error: unknown --fix {', '.join(unknown)}; choose from {', '.join(FIXES)}")
+        raise typer.Exit(2)
     if repair_strategy not in ("fresh", "replay"):
         _echo("error: --repair-strategy must be 'fresh' or 'replay'")
         raise typer.Exit(2)
@@ -130,6 +153,7 @@ def _config(
         n_random=n_random,
         params=GenerationParams(temperature=temperature, seed=seed, num_ctx=num_ctx),
         artifacts_dir=artifacts,
+        fixes=fixes,
     )
 
 
@@ -162,11 +186,13 @@ def translate(
     repair_strategy: RepairOpt = "fresh",
     repair_temperature: RepairTempOpt = 0.4,
     prompt_variant: VariantOpt = "base",
+    fix: FixOpt = None,
     results: ResultsOpt = DEFAULT_RESULTS,
 ) -> None:
     """Explain, translate, verify and repair one COBOL program."""
     provider, tc, versions = _setup(model)
-    run_id = _run_id(model, prompt_variant)
+    fixes = tuple(sorted(set(fix or [])))
+    run_id = _run_id(model, prompt_variant, fixes)
     artifacts = results.parent / "artifacts" / run_id
     cfg = _config(
         max_attempts,
@@ -179,6 +205,7 @@ def translate(
         repair_strategy,
         repair_temperature,
         prompt_variant,
+        fixes,
     )
     rec = translate_program(program, provider, tc, cfg, run_id=run_id, log=_echo)
     rec.corpus = _corpus_name(program.parent)
@@ -205,6 +232,7 @@ def evaluate(
     repair_strategy: RepairOpt = "fresh",
     repair_temperature: RepairTempOpt = 0.4,
     prompt_variant: VariantOpt = "base",
+    fix: FixOpt = None,
     results: ResultsOpt = DEFAULT_RESULTS,
 ) -> None:
     """Run the full loop on every .cbl program in a directory."""
@@ -213,7 +241,8 @@ def evaluate(
         _echo(f"error: no .cbl files in {corpus_dir}")
         raise typer.Exit(2)
     provider, tc, versions = _setup(model)
-    run_id = _run_id(model, prompt_variant)
+    fixes = tuple(sorted(set(fix or [])))
+    run_id = _run_id(model, prompt_variant, fixes)
     commit = _git_commit()
     cfg = _config(
         max_attempts,
@@ -226,6 +255,7 @@ def evaluate(
         repair_strategy,
         repair_temperature,
         prompt_variant,
+        fixes,
     )
     _echo(f"run {run_id}: {len(programs)} programs, model {model}")
     records: list[dict[str, Any]] = []
@@ -310,12 +340,17 @@ def diagnose(
     corpus: Annotated[str, typer.Option(help="Which corpus: corpus or corpus/batch.")] = "corpus",
     variant: Annotated[str, typer.Option(help="Prompt variant to include.")] = "base",
     strategy: Annotated[str, typer.Option(help="Repair strategy to include.")] = "fresh",
+    fix: Annotated[
+        list[str] | None,
+        typer.Option("--fix", help="Only runs with exactly these harness fixes (repeatable)."),
+    ] = None,
     run_id: Annotated[
         list[str] | None, typer.Option(help="Only these runs (repeatable); default: all.")
     ] = None,
     out: Annotated[Path | None, typer.Option(help="Markdown output file.")] = None,
 ) -> None:
     """Re-run every saved attempt and tag all of its errors (cached in diagnosis.jsonl)."""
+    wanted = "+".join(sorted(set(fix or [])))
     try:
         tc = find_toolchain()
     except ToolchainError as exc:
@@ -327,6 +362,7 @@ def diagnose(
         if corpus_of(r) == corpus
         and (r.get("prompt_variant") or "base") == variant
         and r.get("repair_strategy", "replay") == strategy
+        and fixes_of(r) == wanted
         and (not run_id or r["run_id"] in run_id)
     ]
     if not records:
@@ -353,9 +389,60 @@ def diagnose(
         diagnoses.extend(fresh)
         _echo(f"{r['run_id']} {r['program']}: {len(fresh)} attempts re-run")
     runs = len({r["run_id"] for r in records})
-    title = f"Every error: {corpus}, {variant} prompt, {runs} runs"
+    config = f"{variant} prompt" + (f", fixes: {wanted.replace('+', ', ')}" if wanted else "")
+    title = f"Every error: {corpus}, {config}, {runs} runs"
     markdown = render(diagnoses, title)
-    target = out or results.parent / f"diagnosis-{corpus.split('/')[-1]}-{variant}.md"
+    name = f"{corpus.split('/')[-1]}-{variant}" + (
+        f"-fix-{wanted.replace('+', '-')}" if wanted else ""
+    )
+    target = out or results.parent / f"diagnosis-{name}.md"
+    target.write_text(markdown, encoding="utf-8")
+    typer.echo(markdown)
+    _echo(f"wrote {target}")
+
+
+@app.command()
+def fixcheck(
+    results: ResultsOpt = DEFAULT_RESULTS,
+    corpus: Annotated[str, typer.Option(help="Which corpus: corpus or corpus/batch.")] = "corpus",
+    fix: Annotated[
+        list[str] | None, typer.Option("--fix", help="Code fix to apply (repeatable).")
+    ] = None,
+    run_id: Annotated[
+        list[str] | None, typer.Option(help="Only these runs (repeatable); default: all.")
+    ] = None,
+    out: Annotated[Path | None, typer.Option(help="Markdown output file.")] = None,
+) -> None:
+    """Apply harness fixes to saved attempts of runs made without them, and re-verify."""
+    fixes = tuple(sorted(set(fix or [IMPORTS, PROSE])))
+    try:
+        tc = find_toolchain()
+    except ToolchainError as exc:
+        _echo(f"error: {exc}")
+        raise typer.Exit(2) from exc
+    records = [
+        r
+        for r in read_records(results)
+        if corpus_of(r) == corpus and not fixes_of(r) and (not run_id or r["run_id"] in run_id)
+    ]
+    if not records:
+        _echo("no matching runs")
+        raise typer.Exit(1)
+    programs: dict[tuple[str, str], Program] = {}
+    outcomes: list[FixOutcome] = []
+    for r in records:
+        if not any(a["stage"] in ("static_check", "compile") for a in r["attempt_log"]):
+            continue
+        pkey = (r["program"], str(r["input_seed"]))
+        if pkey not in programs:
+            programs[pkey] = load_program(Path.cwd(), r, tc)
+        found = check_record(r, programs[pkey], results.parent / "artifacts", tc, fixes)
+        outcomes.extend(found)
+        _echo(f"{r['run_id']} {r['program']}: {len(found)} attempts changed")
+    runs = len({r["run_id"] for r in records})
+    title = f"Harness fixes ({', '.join(fixes)}) on saved attempts: {corpus}, {runs} runs"
+    markdown = render_fixcheck(outcomes, records, title)
+    target = out or results.parent / f"fixcheck-{corpus.split('/')[-1]}.md"
     target.write_text(markdown, encoding="utf-8")
     typer.echo(markdown)
     _echo(f"wrote {target}")

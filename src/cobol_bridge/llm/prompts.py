@@ -12,6 +12,7 @@ from collections.abc import Sequence
 
 from cobol_bridge.inputs.picparse import Field
 from cobol_bridge.inputs.programio import ProgramIO
+from cobol_bridge.pipeline.fixes import float_hint
 from cobol_bridge.runtime import pic_java
 
 SYSTEM = (
@@ -261,6 +262,17 @@ def repair_static(violations: list[str]) -> str:
         f"exactly:\n{listed}\n"
         "Use java.math.BigDecimal with explicit scale and RoundingMode instead, and return "
         "the complete corrected program in one ```java block."
+    )
+
+
+def repair_static_hints(violations: list[str]) -> str:
+    """Floating-point feedback with the BigDecimal form for each rejected line."""
+    listed = "\n".join(f"- {v}\n  fix: {float_hint(v)}" for v in violations)
+    return (
+        "The Java program uses floating point, which cannot represent COBOL decimals "
+        f"exactly. Change exactly these lines:\n{listed}\n"
+        "Keep every other line as it is, and return the complete corrected program in one "
+        "```java block."
     )
 
 

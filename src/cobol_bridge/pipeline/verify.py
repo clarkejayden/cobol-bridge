@@ -20,6 +20,7 @@ from enum import StrEnum
 from cobol_bridge.inputs.generator import TestCase
 from cobol_bridge.pipeline.checks import floating_point_violations
 from cobol_bridge.pipeline.compare import compare
+from cobol_bridge.pipeline.fixes import IMPORTS, PROSE, fix_imports, fix_prose
 from cobol_bridge.sandbox.programs import Compiled, compile_cobol, compile_java
 from cobol_bridge.sandbox.runner import ExecResult, workspace
 from cobol_bridge.sandbox.toolchain import Toolchain
@@ -70,6 +71,9 @@ class VerifyResult:
     static_violations: list[str] = field(default_factory=list)
     compile_errors: str = ""
     cases: list[CaseResult] = field(default_factory=list)
+    java: str | None = None  # the code verified, after any harness fixes
+    fixes_applied: list[str] = field(default_factory=list)  # what each fix changed
+    stage_before_fixes: str = ""  # where the unfixed code stopped, when a fix changed it
 
     @property
     def compile_ok(self) -> bool:
@@ -150,22 +154,48 @@ def verify_java(
     tc: Toolchain,
     support: dict[str, str] | None = None,
     max_error_lines: int = MAX_COMPILE_ERROR_LINES,
+    fixes: tuple[str, ...] = (),
 ) -> VerifyResult:
     """Static-check, compile and run a translation against the COBOL baseline.
 
     ``support`` files (e.g. the ``Pic`` helper) are compiled alongside but not
-    static-checked: only the model's own code is.
+    static-checked: only the model's own code is. Enabled harness ``fixes``
+    (see :mod:`cobol_bridge.pipeline.fixes`) may rewrite the code first; the
+    result records what they changed and the stage the unfixed code reached.
     """
     if java is None:
         return VerifyResult(Stage.NO_CODE)
+    applied: list[str] = []
+    before = ""
+    if PROSE in fixes:
+        fixed, note = fix_prose(java)
+        if note:
+            applied.append(note)
+            # Unfixed, the prose either tripped the floating-point check or failed javac.
+            before = str(Stage.STATIC if floating_point_violations(java) else Stage.COMPILE)
+            java = fixed
+
+    def done(vr: VerifyResult) -> VerifyResult:
+        vr.java, vr.fixes_applied, vr.stage_before_fixes = java, applied, before
+        return vr
+
     violations = floating_point_violations(java)
     if violations:
-        return VerifyResult(Stage.STATIC, static_violations=violations)
+        return done(VerifyResult(Stage.STATIC, static_violations=violations))
     with workspace(tc.search_path()) as ws:
         outcome = compile_java(ws, tc, java, support)
+        if outcome.program is None and IMPORTS in fixes:
+            fixed, note = fix_imports(java, outcome.diagnostics)
+            if note:
+                applied.append(note)
+                before = before or str(Stage.COMPILE)
+                java = fixed
+                outcome = compile_java(ws, tc, java, support)
         if outcome.program is None:
-            return VerifyResult(
-                Stage.COMPILE, compile_errors=_trim(outcome.diagnostics, max_error_lines)
+            return done(
+                VerifyResult(
+                    Stage.COMPILE, compile_errors=_trim(outcome.diagnostics, max_error_lines)
+                )
             )
         results: list[CaseResult] = []
         timeouts = 0
@@ -195,4 +225,4 @@ def verify_java(
                 kind = "pass" if cmp.match else "mismatch"
                 results.append(result(cmp.match, kind, cmp.diff, b"" if cmp.match else compared))
     stage = Stage.PASSED if results and all(r.passed for r in results) else Stage.RUN
-    return VerifyResult(stage, cases=results)
+    return done(VerifyResult(stage, cases=results))
