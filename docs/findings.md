@@ -55,7 +55,9 @@ The rest:
 - **Malformed Java** (`illegal character: '`'`, `';' expected`): the code block's
   fence or prose ends up inside the program. 19 attempts (`tiny-h` 15, `micro` 4).
 - **Type errors**: `int` used as a boolean (`!count`), a `BigDecimal[]` where a
-  `BigDecimal` was meant, methods on `int`. 16 Granite attempts, 15 of them `micro`.
+  `BigDecimal` was meant, methods on `int`, wrong argument types. 21 Granite
+  attempts, 18 of them `micro` (3 on the batch programs).
+- **A variable declared twice**: 2 `tiny-h` attempts.
 - **Methods that do not exist or are used on the wrong type**: `contains` on an array,
   `padToLength`, `Files.close(Path)`, a `FileInputStream(Path)` constructor.
 - **Floating point despite the rule**: 34 attempts used `double` or floating-point
@@ -115,8 +117,10 @@ general idea (BigDecimal, scale, rounding) and loses the exact layout.
   defined their own `class Pic` despite the instruction (qwen: 0 of 30). One of them
   got stuck repeating `9`s until Ollama aborted the generation.
 
-Each figure is one sample per program, so a difference of a few cases is within
-run-to-run noise.
+Each figure is one sample per program. Step 1 later ran the base prompt with
+three seeds: qwen matched 21, 28 and 34 cases, so of these variants only
+`examples` lies outside the noise, by one case. See
+[`measurement.md`](measurement.md).
 
 ## 4. Repair rarely changes the outcome
 
@@ -174,10 +178,16 @@ New kinds of error appear with files:
 
 - **One sample per program and configuration.** Differences of a few cases between
   runs are within noise; the zero pass rate and the family-level differences are not.
-- **The classifier looks at the first difference only.** It reads javac's first
+  Step 1 measured the noise: with three seeds, the base prompt's cases matched ranged
+  13 to 32 for `micro` and 21 to 34 for qwen ([`measurement.md`](measurement.md)).
+- **The tables here classify the first difference only.** They read javac's first
   error, or the first differing line of the first failing case. A category is the most
   visible symptom of an attempt, not a full diagnosis. Its rules are unit-tested on
   real diffs, and a held-out sample of 20 mismatches agreed with a manual reading.
+  Step 1 added `cobol-bridge diagnose`, which tags every error of every attempt.
+- **Corrected counts.** Step 1 taught the classifier three more javac messages.
+  Recounted, 5 Granite compile failures moved from "other" to type errors and 2 to
+  "declared twice"; section 1 shows the corrected numbers. No stage totals changed.
 - **GnuCOBOL is the oracle, not IBM Enterprise COBOL.** Unedited signed DISPLAY and
   some editing edge cases differ between compilers; the prompt states the GnuCOBOL
   behaviour.

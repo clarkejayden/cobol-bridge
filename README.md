@@ -13,7 +13,9 @@ Granite models run locally through Ollama. No API keys and no cloud.
 Ten COBOL programs, three local models on an 8 GB Apple M1, up to 3 attempts each
 (first try at temperature 0, seed 42). Full tables: [`results/report.md`](results/report.md)
 (also as [HTML](results/report.html)). **The write-up of where the models fail, across
-all 13 runs, is [`docs/findings.md`](docs/findings.md).**
+all 13 runs, is [`docs/findings.md`](docs/findings.md); the measurement with three
+seeds, one-feature probes and every error traced to its COBOL field is
+[`docs/measurement.md`](docs/measurement.md).**
 
 | | `qwen2.5-coder:7b` | `granite4:micro` (3B) | `granite4:tiny-h` (7B MoE) |
 |---|---|---|---|
@@ -72,8 +74,9 @@ The examples did not make any program pass. For qwen, matched cases rose from 21
 while INVENTORY went from compiling to not compiling. The same mistakes the
 examples address still appear in the diffs, e.g. `COMMAS 0` for `00` and `[]` for a
 10-character field. For `tiny-h`, fewer programs compiled (6 → 3) and
-three ended on floating point. Each figure is one sample per program, so
-differences of a few cases are within run-to-run noise.
+three ended on floating point. Each figure is one sample per program. Rerun with
+three seeds, qwen's base prompt matched 21, 28 and 34 cases, so the examples'
+35 is only just outside the noise.
 
 **A formatting helper.** The next step took formatting away from the model.
 [`Pic.java`](src/cobol_bridge/runtime/Pic.java) implements COBOL data representation:
@@ -131,6 +134,23 @@ translation created both output files and then deleted them before exiting.
 34 use floating point despite the rule. qwen's mostly compile and run but print
 the wrong format (81 of 114): field widths, leading zeros, signs. Repairs rarely help:
 74 of 100 translations ended at the same stage and case count they started at.
+
+**Measuring before tuning (step 1).** The base prompt was rerun with seeds 42, 43
+and 44 on the 10 programs, on 16 one-feature probe programs
+([`corpus/probes/`](corpus/probes/)) and on 2 held-out programs. `cobol-bridge
+diagnose` re-runs every saved attempt, tags every error, and traces each wrong output
+column to the COBOL item and PIC that printed it. Full write-up:
+[`docs/measurement.md`](docs/measurement.md).
+
+| Cases matched, seeds 42 / 43 / 44 | micro | tiny-h | qwen |
+|---|---|---|---|
+| 10 programs (of 271) | 13 / 32 / 29 | 6 / 6 / 6 | 21 / 28 / 34 |
+| 16 probes (of 354) | 0 / 0 / 0 | 0 / 0 / 8 | 12 / 17 / 15 |
+| 2 held-out (of 65) | 0 / 0 / 0 | 0 / 7 / 0 | 9 / 16 / 11 |
+
+No probe passed for any model or seed. In 11 of the 16 the wrong columns fall on the
+construct being tested (a size-error branch, a `REDEFINES`, a `STRING` target), not only
+on how numbers are printed. Repairs returned identical code in 35–46% of cases.
 
 **Fitting on 8 GB.** `granite4:micro` (2.1 GB) and `granite4:tiny-h` (4.4 GB) ran 100%
 on the GPU. `qwen2.5-coder:7b` (5.4 GB loaded) ran 85% GPU / 15% CPU, which is why it
@@ -191,8 +211,10 @@ make doctor                    # checks every tool and prints versions
 make demo                      # translate + verify one program
 make eval                      # the whole corpus; MODEL=granite4:tiny-h to compare
 make eval-batch                # the file-based batch corpus
+make eval-probes               # the one-feature probe programs
 make report                    # results/report*.md + .html, one set per corpus
 uv run cobol-bridge failures   # failed attempts by category
+make diagnose                  # re-run saved attempts, tag every error, trace fields
 ```
 
 `make test` runs the unit tests without Ollama (a scripted fake model drives the loop).
@@ -257,16 +279,20 @@ runs lint, type checks and the tests, including every corpus program under `cobc
 
 ```
 src/cobol_bridge/
-  cli.py            translate | eval | report | failures
+  cli.py            translate | eval | report | failures | diagnose
   llm/              provider interface, Ollama backend, fake backend, prompts
-  inputs/           DATA DIVISION parser, COPY and file I/O, test-input generator
+  inputs/           DATA DIVISION parser, COPY and file I/O, test-input generator,
+                    output layouts (which COBOL item printed which column)
   sandbox/          process-isolated compile/run, toolchain discovery
   pipeline/         static checks, output comparison, verification, repair loop
-  report/           JSONL storage, Markdown and HTML report, failure classifier
+  report/           JSONL storage, reports, failure classifier, diagnosis, seed spread
   runtime/          Pic.java, the COBOL data helper for --prompt-variant helpers
 corpus/             10 COBOL programs (see corpus/README.md and SOURCES.md)
 corpus/batch/       4 file-based programs and their copybooks
+corpus/probes/      16 one-feature probe programs
+corpus/holdout/     2 held-out programs, not read while tuning
 docs/findings.md    where the models fail, with numbers
+docs/measurement.md step 1: noise bands, feature grid, every error ranked
 results/            results.jsonl and per-attempt artifacts
 tests/              unit tests (no Ollama needed)
 scripts/doctor.sh   toolchain check
@@ -275,10 +301,13 @@ scripts/doctor.sh   toolchain check
 ## Roadmap
 
 - **Done:** single-record corpus, repair strategies, formatting examples, the `Pic`
-  helper, file I/O with copybooks, and the failure analysis in `docs/findings.md`.
-- **Next:** add missing standard imports mechanically before compiling, several
-  samples per program to separate real effects from noise, repair feedback that points
-  at the first differing line and its field, and larger models where hardware allows.
+  helper, file I/O with copybooks, the failure analysis in `docs/findings.md`, and
+  step 1's measurement (noise bands, probes, per-field diagnosis) in
+  `docs/measurement.md`.
+- **Next:** add missing standard imports mechanically before compiling, repair feedback
+  that points at the first differing line and its field, fixes for the constructs that
+  fail on their own logic (size error, `REDEFINES`, string verbs), each judged on three
+  seeds and then on the held-out programs; larger models where hardware allows.
 
 ## License
 
