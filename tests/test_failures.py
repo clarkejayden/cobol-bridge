@@ -85,7 +85,13 @@ def test_mismatch_categories(expected: list[str], actual: list[str], category: s
         ("Main.java:1: error: illegal character: '`'", F.C_SYNTAX),
         ("Main.java:44: error: ';' expected", F.C_SYNTAX),
         ("Pic.java:22: error: duplicate class: Pic", F.C_DUPLICATE),
-        ("Main.java:22: error: variable x is already defined in method main", F.C_OTHER),
+        ("Main.java:22: error: variable x is already defined in method main", F.C_REDECLARED),
+        ("Main.java:41: error: no suitable constructor found for BigDecimal(char)", F.C_TYPE),
+        ("Main.java:41: error: no suitable method found for divide(BigDecimal,int)", F.C_TYPE),
+        ("Main.java:12: error: array required, but String found", F.C_TYPE),
+        ("Main.java:88: error: reached end of file while parsing", F.C_SYNTAX),
+        ("Main.java:1: error: unnamed classes are a preview feature", F.C_SYNTAX),
+        ("Main.java:5: error: modifier private not allowed here", F.C_OTHER),
     ],
 )
 def test_compile_categories(errors: str, category: str) -> None:

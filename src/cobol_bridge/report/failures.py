@@ -33,6 +33,7 @@ ABORTED = "generation aborted (repetition)"
 FLOAT = "used floating point"
 C_IMPORT = "compile: missing import"
 C_UNDECLARED = "compile: undeclared or out-of-scope variable"
+C_REDECLARED = "compile: variable declared twice"
 C_METHOD = "compile: method that does not exist (invented or wrong type)"
 C_SYMBOL = "compile: unknown symbol, other"
 C_TYPE = "compile: type error"
@@ -55,6 +56,7 @@ ORDER = [
     FLOAT,
     C_IMPORT,
     C_UNDECLARED,
+    C_REDECLARED,
     C_METHOD,
     C_SYMBOL,
     C_TYPE,
@@ -72,8 +74,24 @@ ORDER = [
     OTHER,
 ]
 
-_SYNTAX = ("expected", "illegal character", "illegal start", "unclosed", "not a statement")
-_TYPE = ("incompatible types", "bad operand", "cannot be dereferenced", "cannot be applied")
+_SYNTAX = (
+    "expected",
+    "illegal character",
+    "illegal start",
+    "unclosed",
+    "not a statement",
+    "reached end of file while parsing",
+    "unnamed classes",  # code outside any class
+)
+_TYPE = (
+    "incompatible types",
+    "bad operand",
+    "cannot be dereferenced",
+    "cannot be applied",
+    "no suitable constructor",
+    "no suitable method",
+    "array required",
+)
 
 
 # Standard-library classes a translation commonly uses: "cannot find symbol" on one of
@@ -142,6 +160,8 @@ def classify_compile(errors: str) -> str:
         return classify_symbol(errors)
     if "does not exist" in first:
         return C_IMPORT if "package" in first else C_SYMBOL
+    if "is already defined" in first:
+        return C_REDECLARED
     if any(k in first for k in _TYPE):
         return C_TYPE
     if any(k in first for k in _SYNTAX):
