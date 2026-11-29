@@ -23,6 +23,7 @@ from cobol_bridge.report.diagnose import (
 )
 from cobol_bridge.report.failures import failures, render_table
 from cobol_bridge.report.render import corpus_of, render_html, render_markdown, select_runs
+from cobol_bridge.report.replicates import group_replicates, render_replicates
 from cobol_bridge.report.store import append_record, read_records
 from cobol_bridge.sandbox.toolchain import ToolchainError, find_toolchain, tool_versions
 
@@ -266,6 +267,11 @@ def report(
         # report.md for the main corpus, report-batch.md for corpus/batch, ...
         stem = "report" if corpus == "corpus" else "report-" + corpus.split("/")[-1]
         markdown = render_markdown(runs, corpus)
+        seeds = render_replicates(
+            group_replicates(subset, artifacts=results.parent / "artifacts"), corpus
+        )
+        if seeds:
+            markdown += "\n" + seeds
         (target / f"{stem}.md").write_text(markdown, encoding="utf-8")
         (target / f"{stem}.html").write_text(render_html(runs, corpus), encoding="utf-8")
         typer.echo(markdown)

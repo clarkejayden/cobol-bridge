@@ -135,7 +135,7 @@ def test_wrong_message_blames_the_literal() -> None:
 
 
 def test_untraceable_line() -> None:
-    assert blame(LAYOUTS, "SOMETHING ELSE ENTIRELY, MUCH LONGER THAN ANY LAYOUT", "x") is None
+    assert blame(LAYOUTS, "SOMETHING ELSE ENTIRELY, MUCH LONGER THAN ANY LAYOUT", 0) is None
 
 
 @pytest.mark.toolchain

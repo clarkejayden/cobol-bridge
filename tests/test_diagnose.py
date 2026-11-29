@@ -69,7 +69,9 @@ def test_every_differing_line_is_tagged_and_traced() -> None:
     assert {t.case for t in tags} == {"case-1"}
 
 
-def diag(attempt: int, stage: str, cats: list[str], feedback: str = "", repeated: bool = False):
+def diag(
+    attempt: int, stage: str, cats: list[str], feedback: str = "", repeated: bool = False
+) -> AttemptDiagnosis:
     return AttemptDiagnosis(
         run_id="r",
         model="m",
