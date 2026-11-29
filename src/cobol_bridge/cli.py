@@ -14,6 +14,13 @@ from cobol_bridge.llm.base import GenerationParams, LLMError
 from cobol_bridge.llm.ollama import OllamaProvider
 from cobol_bridge.llm.prompts import PROMPT_VARIANTS
 from cobol_bridge.pipeline.loop import PipelineConfig, RunRecord, translate_program
+from cobol_bridge.report.diagnose import (
+    AttemptDiagnosis,
+    Program,
+    diagnose_record,
+    load_program,
+    render,
+)
 from cobol_bridge.report.failures import failures, render_table
 from cobol_bridge.report.render import corpus_of, render_html, render_markdown, select_runs
 from cobol_bridge.report.store import append_record, read_records
@@ -286,6 +293,63 @@ def failure_report(
         raise typer.Exit(1)
     columns = [(f"`{s.model}`<br>{s.config}", failures(s.records, artifacts)) for s in runs]
     typer.echo(render_table(columns, final_only=final_only))
+
+
+@app.command()
+def diagnose(
+    results: ResultsOpt = DEFAULT_RESULTS,
+    corpus: Annotated[str, typer.Option(help="Which corpus: corpus or corpus/batch.")] = "corpus",
+    variant: Annotated[str, typer.Option(help="Prompt variant to include.")] = "base",
+    strategy: Annotated[str, typer.Option(help="Repair strategy to include.")] = "fresh",
+    run_id: Annotated[
+        list[str] | None, typer.Option(help="Only these runs (repeatable); default: all.")
+    ] = None,
+    out: Annotated[Path | None, typer.Option(help="Markdown output file.")] = None,
+) -> None:
+    """Re-run every saved attempt and tag all of its errors (cached in diagnosis.jsonl)."""
+    try:
+        tc = find_toolchain()
+    except ToolchainError as exc:
+        _echo(f"error: {exc}")
+        raise typer.Exit(2) from exc
+    records = [
+        r
+        for r in read_records(results)
+        if corpus_of(r) == corpus
+        and (r.get("prompt_variant") or "base") == variant
+        and r.get("repair_strategy", "replay") == strategy
+        and (not run_id or r["run_id"] in run_id)
+    ]
+    if not records:
+        _echo("no matching runs")
+        raise typer.Exit(1)
+    cache_path = results.parent / "diagnosis.jsonl"
+    cached = {
+        (d.run_id, d.program, d.attempt): d
+        for d in map(AttemptDiagnosis.from_json, read_records(cache_path))
+    }
+    programs: dict[tuple[str, str], Program] = {}
+    diagnoses: list[AttemptDiagnosis] = []
+    for r in records:
+        keys = [(r["run_id"], r["program"], a["attempt"]) for a in r["attempt_log"]]
+        if all(k in cached for k in keys):
+            diagnoses.extend(cached[k] for k in keys)
+            continue
+        pkey = (r["program"], str(r["input_seed"]))
+        if pkey not in programs:
+            programs[pkey] = load_program(Path.cwd(), r, tc)
+        fresh = diagnose_record(r, programs[pkey], results.parent / "artifacts", tc)
+        for d in fresh:
+            append_record(cache_path, d.to_json())
+        diagnoses.extend(fresh)
+        _echo(f"{r['run_id']} {r['program']}: {len(fresh)} attempts re-run")
+    runs = len({r["run_id"] for r in records})
+    title = f"Every error: {corpus}, {variant} prompt, {runs} runs"
+    markdown = render(diagnoses, title)
+    target = out or results.parent / f"diagnosis-{corpus.split('/')[-1]}-{variant}.md"
+    target.write_text(markdown, encoding="utf-8")
+    typer.echo(markdown)
+    _echo(f"wrote {target}")
 
 
 def summary_table(records: list[dict[str, Any]]) -> str:

@@ -61,6 +61,7 @@ class CaseResult:
     detail: str = ""
     shown: str = ""  # the input as described to the model (TestCase.describe)
     has_files: bool = False
+    actual: bytes = b""  # what the translation produced (stdout + output files)
 
 
 @dataclass
@@ -148,6 +149,7 @@ def verify_java(
     baseline: Baseline,
     tc: Toolchain,
     support: dict[str, str] | None = None,
+    max_error_lines: int = MAX_COMPILE_ERROR_LINES,
 ) -> VerifyResult:
     """Static-check, compile and run a translation against the COBOL baseline.
 
@@ -163,15 +165,17 @@ def verify_java(
         outcome = compile_java(ws, tc, java, support)
         if outcome.program is None:
             return VerifyResult(
-                Stage.COMPILE, compile_errors=_trim(outcome.diagnostics, MAX_COMPILE_ERROR_LINES)
+                Stage.COMPILE, compile_errors=_trim(outcome.diagnostics, max_error_lines)
             )
         results: list[CaseResult] = []
         timeouts = 0
         for case in baseline.cases:
 
-            def result(passed: bool, kind: str, detail: str = "", c: TestCase = case) -> CaseResult:
+            def result(
+                passed: bool, kind: str, detail: str = "", actual: bytes = b"", c: TestCase = case
+            ) -> CaseResult:
                 return CaseResult(
-                    c.name, c.stdin, passed, kind, detail, c.describe(), bool(c.files)
+                    c.name, c.stdin, passed, kind, detail, c.describe(), bool(c.files), actual
                 )
 
             if timeouts >= MAX_TIMEOUTS:
@@ -188,6 +192,7 @@ def verify_java(
                 results.append(result(False, "runtime_error", detail))
             else:
                 cmp = compare(baseline.outputs[case.name], compared)
-                results.append(result(cmp.match, "pass" if cmp.match else "mismatch", cmp.diff))
+                kind = "pass" if cmp.match else "mismatch"
+                results.append(result(cmp.match, kind, cmp.diff, b"" if cmp.match else compared))
     stage = Stage.PASSED if results and all(r.passed for r in results) else Stage.RUN
     return VerifyResult(stage, cases=results)

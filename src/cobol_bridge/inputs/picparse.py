@@ -42,6 +42,8 @@ class Item:
     sign_leading: bool = False
     conditions: list[Condition] = field(default_factory=list)
     children: list[Item] = field(default_factory=list)
+    redefines: bool = False  # shares storage with an earlier item
+    value: str | None = None  # an alphanumeric VALUE literal (" " for SPACES)
 
 
 @dataclass(frozen=True)
@@ -159,7 +161,18 @@ def _parse_item(tokens: list[str]) -> Item | None:
             item.sign_leading = True
         elif tok in ("COMP-3", "PACKED-DECIMAL", "COMP", "COMP-5", "BINARY", "COMPUTATIONAL"):
             item.usage = tok
+        elif tok == "REDEFINES":
+            item.redefines = True
+        elif tok == "VALUE" and k + 1 < len(rest):
+            item.value = _value_text(rest[k + 2] if upper[k + 1] == "IS" else rest[k + 1])
     return item
+
+
+def _value_text(tok: str) -> str | None:
+    """The VALUE clause as text, if it is an alphanumeric literal or SPACES."""
+    if tok[:1] in "\"'":
+        return tok[1:-1]
+    return " " if tok.upper() in ("SPACE", "SPACES") else None
 
 
 def parse_data_division(source: str) -> dict[str, Item]:
