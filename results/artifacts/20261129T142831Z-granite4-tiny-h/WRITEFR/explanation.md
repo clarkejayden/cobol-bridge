@@ -1,0 +1,7 @@
+This COBOL program, named WRITEFR, reads records from an input file named "INFILE" and writes formatted records to an output file named "OUTFILE". The input record, IN-REC, consists of a 4-character ID (IN-ID), a 3-digit quantity (IN-QTY), and a 3-digit decimal price (IN-PRICE). The output record, OUT-REC, is a 30-character line that includes the ID, quantity, and calculated value.
+
+The program initializes counters for the number of records written (OUT-COUNT) and the number of lines processed (WS-COUNT). It then opens the input and output files and enters a loop that reads records from the input file until the end of the file is reached. For each record, it copies the ID and quantity to the corresponding fields in the line record (WS-LINE), calculates the value by multiplying the quantity and price, and writes the formatted line to the output file.
+
+After processing each record, the program increments the line counter (WS-COUNT). Once the end of the file is reached, the program closes the input and output files, updates the output count (OUT-COUNT) with the total number of lines written, and displays the message "WRITTEN " followed by the count.
+
+In summary, this program reads records from an input file, formats them into a specific layout, calculates a value based on the quantity and price, writes the formatted records to an output file, and keeps track of the number of records processed. The output file contains lines with the ID, quantity, and calculated value, while the program displays the total number of records written.

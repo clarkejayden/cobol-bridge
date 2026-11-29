@@ -1,0 +1,10 @@
+The Java program does not compile. javac reported:
+```
+Main.java:12: error: cannot find symbol
+        try (BufferedReader reader = Files.newBufferedReader(inFile);
+             ^
+  symbol:   class BufferedReader
+  location: class Main
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

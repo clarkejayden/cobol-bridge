@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:16: error: cannot find symbol
+        BigDecimal inWeight = new BigDecimal(line.substring(2, 6));
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:16: error: cannot find symbol
+        BigDecimal inWeight = new BigDecimal(line.substring(2, 6));
+                                  ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:28: error: cannot find symbol
+        BigDecimal[] baseCosts = new BigDecimal[3];
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:28: error: cannot find symbol
+        BigDecimal[] baseCosts = new BigDecimal[3];
+                                     ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:33: error: cannot find symbol
+            baseCosts[i] = new BigDecimal(zone.substring(0, 2));
+                               ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:47: error: cannot find symbol
+        BigDecimal cost;
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:48: error: cannot find symbol
+        if (inWeight.compareTo(new BigDecimal("2.1")) <= 0) {
+                                   ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:50: error: cannot find symbol
+        } else if (inWeight.compareTo(new BigDecimal("20.1")) <= 0) {
+                                          ^
+  symbol:   class BigDecimal
+  location: class Main
+... (101 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

@@ -1,0 +1,15 @@
+The Java program does not compile. javac reported:
+```
+Main.java:42: error: cannot find symbol
+        DecimalFormat formatter = new DecimalFormat("###,###,###.00");
+        ^
+  symbol:   class DecimalFormat
+  location: class Main
+Main.java:42: error: cannot find symbol
+        DecimalFormat formatter = new DecimalFormat("###,###,###.00");
+                                      ^
+  symbol:   class DecimalFormat
+  location: class Main
+2 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

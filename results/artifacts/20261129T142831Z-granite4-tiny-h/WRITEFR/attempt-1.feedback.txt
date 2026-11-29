@@ -1,0 +1,10 @@
+The Java program does not compile. javac reported:
+```
+Main.java:14: error: cannot find symbol
+             BufferedWriter outWriter = Files.newBufferedWriter(outFile)) {
+             ^
+  symbol:   class BufferedWriter
+  location: class Main
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

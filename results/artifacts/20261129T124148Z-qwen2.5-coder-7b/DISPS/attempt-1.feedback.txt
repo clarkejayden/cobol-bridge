@@ -1,0 +1,9 @@
+The Java program does not compile. javac reported:
+```
+Main.java:17: error: incompatible types: RoundingMode cannot be converted to MathContext
+        BigDecimal WS_DIFF = IN_A.subtract(IN_B, RoundingMode.HALF_UP);
+                                                             ^
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

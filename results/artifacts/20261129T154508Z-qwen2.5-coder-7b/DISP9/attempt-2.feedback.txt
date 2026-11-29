@@ -1,0 +1,20 @@
+The Java program does not compile. javac reported:
+```
+Main.java:23: error: cannot find symbol
+        System.out.println("QTY   " + inQty.toString().padStart(4, '0'));
+                                                      ^
+  symbol:   method padStart(int,char)
+  location: class String
+Main.java:24: error: cannot find symbol
+        System.out.println("PRICE " + inPrice.toString().padStart(7, '0').replace('.', ','));
+                                                        ^
+  symbol:   method padStart(int,char)
+  location: class String
+Main.java:25: error: cannot find symbol
+        System.out.println("TOTAL " + wsTotal.toString().padStart(7, '0').replace('.', ','));
+                                                        ^
+  symbol:   method padStart(int,char)
+  location: class String
+3 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:1: error: class, interface, enum, or record expected
+The issue in the previous translation is that the `DISPLAY` statements in COBOL are not correctly formatted according to the picture clauses. Specifically, the `OUT-TXN`, `OUT-BAL`, and `OUT-CRDB` fields need to be formatted according to their picture clauses.
+^
+Main.java:1: error: illegal character: '`'
+The issue in the previous translation is that the `DISPLAY` statements in COBOL are not correctly formatted according to the picture clauses. Specifically, the `OUT-TXN`, `OUT-BAL`, and `OUT-CRDB` fields need to be formatted according to their picture clauses.
+                                                  ^
+Main.java:1: error: illegal character: '`'
+The issue in the previous translation is that the `DISPLAY` statements in COBOL are not correctly formatted according to the picture clauses. Specifically, the `OUT-TXN`, `OUT-BAL`, and `OUT-CRDB` fields need to be formatted according to their picture clauses.
+                                                          ^
+Main.java:1: error: illegal character: '`'
+The issue in the previous translation is that the `DISPLAY` statements in COBOL are not correctly formatted according to the picture clauses. Specifically, the `OUT-TXN`, `OUT-BAL`, and `OUT-CRDB` fields need to be formatted according to their picture clauses.
+                                                                                                                                                                ^
+Main.java:1: error: illegal character: '`'
+The issue in the previous translation is that the `DISPLAY` statements in COBOL are not correctly formatted according to the picture clauses. Specifically, the `OUT-TXN`, `OUT-BAL`, and `OUT-CRDB` fields need to be formatted according to their picture clauses.
+                                                                                                                                                                        ^
+Main.java:1: error: illegal character: '`'
+The issue in the previous translation is that the `DISPLAY` statements in COBOL are not correctly formatted according to the picture clauses. Specifically, the `OUT-TXN`, `OUT-BAL`, and `OUT-CRDB` fields need to be formatted according to their picture clauses.
+                                                                                                                                                                           ^
+Main.java:1: error: illegal character: '`'
+The issue in the previous translation is that the `DISPLAY` statements in COBOL are not correctly formatted according to the picture clauses. Specifically, the `OUT-TXN`, `OUT-BAL`, and `OUT-CRDB` fields need to be formatted according to their picture clauses.
+                                                                                                                                                                                   ^
+Main.java:1: error: illegal character: '`'
+The issue in the previous translation is that the `DISPLAY` statements in COBOL are not correctly formatted according to the picture clauses. Specifically, the `OUT-TXN`, `OUT-BAL`, and `OUT-CRDB` fields need to be formatted according to their picture clauses.
+                                                                                                                                                                                          ^
+Main.java:1: error: illegal character: '`'
+The issue in the previous translation is that the `DISPLAY` statements in COBOL are not correctly formatted according to the picture clauses. Specifically, the `OUT-TXN`, `OUT-BAL`, and `OUT-CRDB` fields need to be formatted according to their picture clauses.
+                                                                                                                                                                                                   ^
+Main.java:3: error: unclosed character literal
+Here's the corrected Java program:
+    ^
+Main.java:5: error: illegal character: '`'
+```java
+^
+Main.java:5: error: illegal character: '`'
+```java
+ ^
+Main.java:5: error: illegal character: '`'
+```java
+  ^
+Main.java:7: error: class, interface, enum, or record expected
+... (12 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

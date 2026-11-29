@@ -1,0 +1,17 @@
+The Java program compiled but its output differs from COBOL on 22 of 23 test inputs. For this input record:
+```
+999999999
+```
+the difference is (lines starting '-' are the COBOL output, '+' are yours):
+```diff
+--- expected (COBOL)
++++ actual (Java)
+@@ -1,4 +1,4 @@
+ QTY   9999
+-PRICE 999.99
+-TOTAL 9998900.01
++PRICE 99999.00
++TOTAL 999890001.00
+ COUNT 01
+```
+Find the cause, fix it, and return the complete corrected program in one ```java block.

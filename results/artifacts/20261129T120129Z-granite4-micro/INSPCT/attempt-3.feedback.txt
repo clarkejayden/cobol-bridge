@@ -1,0 +1,14 @@
+The Java program failed at run time for this input record:
+```
+                    
+```
+```
+exit code 1
+Exception in thread "main" java.lang.NumberFormatException: For input string: "  "
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Integer.parseInt(Integer.java:648)
+	at java.base/java.math.BigInteger.<init>(BigInteger.java:547)
+	at java.base/java.math.BigInteger.<init>(BigInteger.java:685)
+	at Main.main(Main.java:31)
+```
+Fix it and return the complete corrected program in one ```java block.

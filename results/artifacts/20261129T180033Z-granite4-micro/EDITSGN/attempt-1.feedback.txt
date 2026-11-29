@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:17: error: cannot find symbol
+        BigDecimal inAmtValue = new BigDecimal(inAmt + "00"); // Append "00" to ensure correct scale
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:17: error: cannot find symbol
+        BigDecimal inAmtValue = new BigDecimal(inAmt + "00"); // Append "00" to ensure correct scale
+                                    ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:20: error: cannot find symbol
+        char sign = inAmtValue.compareTo(BigDecimal.ZERO) >= 0 ? '+' : '-';
+                                         ^
+  symbol:   variable BigDecimal
+  location: class Main
+Main.java:23: error: cannot find symbol
+        BigDecimal outMinus = inAmtValue.abs().setScale(2, RoundingMode.DOWN);
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:23: error: cannot find symbol
+        BigDecimal outMinus = inAmtValue.abs().setScale(2, RoundingMode.DOWN);
+                                                           ^
+  symbol:   variable RoundingMode
+  location: class Main
+Main.java:24: error: cannot find symbol
+        BigDecimal outPlus = inAmtValue.setScale(2, RoundingMode.DOWN);
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:24: error: cannot find symbol
+        BigDecimal outPlus = inAmtValue.setScale(2, RoundingMode.DOWN);
+                                                    ^
+  symbol:   variable RoundingMode
+  location: class Main
+Main.java:25: error: cannot find symbol
+        BigDecimal outTrail = inAmtValue.setScale(2, RoundingMode.DOWN);
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+... (71 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

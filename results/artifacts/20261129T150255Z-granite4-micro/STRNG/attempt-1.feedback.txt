@@ -1,0 +1,10 @@
+The Java program does not compile. javac reported:
+```
+Main.java:23: error: cannot find symbol
+                    .add(new java.math.BigDecimal(inFirst)).setScale(0, java.math.BigDecimal.RoundingMode.HALF_UP);
+                                                                                            ^
+  symbol:   variable RoundingMode
+  location: class BigDecimal
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

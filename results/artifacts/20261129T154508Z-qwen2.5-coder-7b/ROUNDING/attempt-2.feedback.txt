@@ -1,0 +1,16 @@
+The Java program compiled but its output differs from COBOL on 24 of 24 test inputs. For this input record:
+```
+0000000000
+```
+the difference is (lines starting '-' are the COBOL output, '+' are yours):
+```diff
+--- expected (COBOL)
++++ actual (Java)
+@@ -1,3 +1,3 @@
+-TAXED TRUNCATED       0.00
+-TAXED ROUNDED         0.00
++TAXED TRUNCATED 0
++TAXED ROUNDED   0
+ DIVIDE BY ZERO
+```
+Find the cause, fix it, and return the complete corrected program in one ```java block.

@@ -1,0 +1,15 @@
+The Java program does not compile. javac reported:
+```
+Main.java:9: error: cannot find symbol
+        Scanner scanner = new Scanner(new BufferedReader(new InputStreamReader(System.in)));
+                                          ^
+  symbol:   class BufferedReader
+  location: class Main
+Main.java:9: error: cannot find symbol
+        Scanner scanner = new Scanner(new BufferedReader(new InputStreamReader(System.in)));
+                                                             ^
+  symbol:   class InputStreamReader
+  location: class Main
+2 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

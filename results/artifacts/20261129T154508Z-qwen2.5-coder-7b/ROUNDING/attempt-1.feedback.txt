@@ -1,0 +1,15 @@
+The Java program failed at run time for this input record:
+```
+0000000000
+```
+```
+exit code 1
+Exception in thread "main" java.lang.ArithmeticException: BigInteger divide by zero
+	at java.base/java.math.MutableBigInteger.divide(MutableBigInteger.java:1445)
+	at java.base/java.math.BigDecimal.divideAndRound(BigDecimal.java:5089)
+	at java.base/java.math.BigDecimal.divide(BigDecimal.java:6036)
+	at java.base/java.math.BigDecimal.divide(BigDecimal.java:1653)
+	at java.base/java.math.BigDecimal.divide(BigDecimal.java:1683)
+	at Main.main(Main.java:20)
+```
+Fix it and return the complete corrected program in one ```java block.

@@ -1,0 +1,15 @@
+The Java program does not compile. javac reported:
+```
+Main.java:10: error: cannot find symbol
+        Path inFile = Paths.get("INFILE");
+        ^
+  symbol:   class Path
+  location: class Main
+Main.java:11: error: cannot find symbol
+        Path outFile = Paths.get("OUTFILE");
+        ^
+  symbol:   class Path
+  location: class Main
+2 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

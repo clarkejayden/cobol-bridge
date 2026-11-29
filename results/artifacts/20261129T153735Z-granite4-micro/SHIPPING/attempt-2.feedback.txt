@@ -1,0 +1,4 @@
+The Java program uses floating point, which cannot represent COBOL decimals exactly:
+- line 51: floating-point literal: cost = baseCosts[zoneIndex].multiply(BigDecimal.valueOf(1.5)).add(inWeight.multiply(BigDecimal.valueOf(0.4)));
+- line 53: floating-point literal: cost = baseCosts[zoneIndex].multiply(BigDecimal.valueOf(2)).add(inWeight.multiply(BigDecimal.valueOf(0.65)));
+Use java.math.BigDecimal with explicit scale and RoundingMode instead, and return the complete corrected program in one ```java block.

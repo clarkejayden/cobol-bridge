@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:8: error: bad operand types for binary operator '*'
+            line = " " * 12;
+                       ^
+  first type:  String
+  second type: int
+Main.java:16: error: cannot find symbol
+        BigDecimal inDate = new BigDecimal(inDateStr).setScale(0, RoundingMode.HALF_UP);
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:16: error: cannot find symbol
+        BigDecimal inDate = new BigDecimal(inDateStr).setScale(0, RoundingMode.HALF_UP);
+                                                                  ^
+  symbol:   variable RoundingMode
+  location: class Main
+Main.java:16: error: cannot find symbol
+        BigDecimal inDate = new BigDecimal(inDateStr).setScale(0, RoundingMode.HALF_UP);
+                                ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:18: error: cannot find symbol
+        BigDecimal inCode = new BigDecimal(inCodeStr).setScale(0, RoundingMode.HALF_UP);
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:18: error: cannot find symbol
+        BigDecimal inCode = new BigDecimal(inCodeStr).setScale(0, RoundingMode.HALF_UP);
+                                                                  ^
+  symbol:   variable RoundingMode
+  location: class Main
+Main.java:18: error: cannot find symbol
+        BigDecimal inCode = new BigDecimal(inCodeStr).setScale(0, RoundingMode.HALF_UP);
+                                ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:26: error: cannot find symbol
+        BigDecimal numericCode = inCode;
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+... (1 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

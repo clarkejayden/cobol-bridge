@@ -1,0 +1,25 @@
+The Java program does not compile. javac reported:
+```
+Main.java:14: error: cannot find symbol
+        line = java.util.StringJoiner.join(" ", java.util.Arrays.asList(line, " ".repeat(30 - line.length())));
+                                     ^
+  symbol:   method join(String,List<String>)
+  location: class StringJoiner
+Main.java:32: error: cannot find symbol
+        System.out.println(wsA.stripTrailing().toPlainString().rightJustify(8));
+                              ^
+  symbol:   method stripTrailing()
+  location: variable wsA of type BigDecimal
+Main.java:33: error: cannot find symbol
+        System.out.println(wsB.stripTrailing().toPlainString().rightJustify(8));
+                              ^
+  symbol:   method stripTrailing()
+  location: variable wsB of type BigDecimal
+Main.java:34: error: cannot find symbol
+        System.out.println(wsC.stripTrailing().toPlainString().rightJustify(8));
+                              ^
+  symbol:   method stripTrailing()
+  location: variable wsC of type BigDecimal
+4 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

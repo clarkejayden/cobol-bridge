@@ -1,0 +1,15 @@
+The Java program compiled but its output differs from COBOL on 5 of 13 test inputs. For this input record:
+```
+BANANA AND APPLE    
+```
+the difference is (lines starting '-' are the COBOL output, '+' are yours):
+```diff
+--- expected (COBOL)
++++ actual (Java)
+@@ -1,3 +1,3 @@
+ A COUNT 05
+ LEADING 00
+-RESULT  [X*Y*Y* *YD *PPLE    ]
++RESULT  [B*N*N* *ND *PPLE    ]
+```
+Find the cause, fix it, and return the complete corrected program in one ```java block.

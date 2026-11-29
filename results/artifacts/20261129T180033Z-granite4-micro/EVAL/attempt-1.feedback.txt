@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:28: error: cannot find symbol
+        BigDecimal wsFee = new BigDecimal("0");
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:28: error: cannot find symbol
+        BigDecimal wsFee = new BigDecimal("0");
+                               ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:30: error: cannot find symbol
+            wsFee = BigDecimal.ZERO;
+                    ^
+  symbol:   variable BigDecimal
+  location: class Main
+Main.java:32: error: cannot find symbol
+            wsFee = new BigDecimal("5");
+                        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:34: error: cannot find symbol
+            wsFee = new BigDecimal("8");
+                        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:36: error: cannot find symbol
+            wsFee = new BigDecimal("6");
+                        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:38: error: cannot find symbol
+            wsFee = new BigDecimal("10");
+                        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:40: error: cannot find symbol
+            wsFee = new BigDecimal("15");
+                        ^
+  symbol:   class BigDecimal
+  location: class Main
+... (1 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

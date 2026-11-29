@@ -1,0 +1,5 @@
+The Java program uses floating point, which cannot represent COBOL decimals exactly:
+- line 45: floating-point literal: wsDiscPct = BigDecimal.valueOf(0.15);
+- line 48: floating-point literal: wsDiscPct = BigDecimal.valueOf(0.25);
+- line 56: floating-point literal: wsTax = (wsGross.subtract(wsDiscount)).multiply(BigDecimal.valueOf(0.0825)).setScale(2, RoundingMode.HALF_UP);
+Use java.math.BigDecimal with explicit scale and RoundingMode instead, and return the complete corrected program in one ```java block.

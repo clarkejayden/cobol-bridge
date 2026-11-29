@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:22: error: cannot find symbol
+        BigDecimal inAValue = new BigDecimal(inA);
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:22: error: cannot find symbol
+        BigDecimal inAValue = new BigDecimal(inA);
+                                  ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:23: error: cannot find symbol
+        BigDecimal inBValue = new BigDecimal(inB);
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:23: error: cannot find symbol
+        BigDecimal inBValue = new BigDecimal(inB);
+                                  ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:26: error: cannot find symbol
+        boolean bZero = inBValue.equals(BigDecimal.ZERO);
+                                        ^
+  symbol:   variable BigDecimal
+  location: class Main
+Main.java:29: error: cannot find symbol
+        BigDecimal wsTrunc = inAValue.multiply(new BigDecimal("1.075"));
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:29: error: cannot find symbol
+        BigDecimal wsTrunc = inAValue.multiply(new BigDecimal("1.075"));
+                                                   ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:30: error: cannot find symbol
+        BigDecimal wsRound = wsTrunc.round(java.math.RoundingMode.HALF_UP);
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+... (16 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

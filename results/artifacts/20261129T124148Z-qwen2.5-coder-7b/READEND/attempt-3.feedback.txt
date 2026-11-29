@@ -1,0 +1,10 @@
+The Java program does not compile. javac reported:
+```
+Main.java:9: error: cannot find symbol
+        List<String> lines = Files.readAllLines(inFilePath);
+        ^
+  symbol:   class List
+  location: class Main
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

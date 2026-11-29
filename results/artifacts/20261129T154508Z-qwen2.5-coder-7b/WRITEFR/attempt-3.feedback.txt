@@ -1,0 +1,8 @@
+The Java program does not compile. javac reported:
+```
+Main.java:5: error: class WriteFR is public, should be declared in a file named WriteFR.java
+public class WriteFR {
+       ^
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

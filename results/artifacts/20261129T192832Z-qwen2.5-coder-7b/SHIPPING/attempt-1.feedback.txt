@@ -1,0 +1,15 @@
+The Java program compiled but its output differs from COBOL on 26 of 37 test inputs. For this input record:
+```
+  0000             
+```
+the difference is (lines starting '-' are the COBOL output, '+' are yours):
+```diff
+--- expected (COBOL)
++++ actual (Java)
+@@ -1 +1,3 @@
+-UNKNOWN ZONE
++LABEL  [TO  /    / 0]
++COST   $0.00
++DAYS   0
+```
+Find the cause, fix it, and return the complete corrected program in one ```java block.

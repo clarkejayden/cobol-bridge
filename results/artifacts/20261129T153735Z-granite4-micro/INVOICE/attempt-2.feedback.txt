@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:72: error: cannot find symbol
+    private static BigDecimal inPrice(int wsI) {
+                   ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:8: error: cannot find symbol
+            line = java.util.StringJoiner.join(" ", 43);
+                                         ^
+  symbol:   method join(String,int)
+  location: class StringJoiner
+Main.java:15: error: cannot find symbol
+        BigDecimal inPrice1 = new BigDecimal(line.substring(12, 18).trim()).setScale(2, RoundingMode.HALF_UP);
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:15: error: cannot find symbol
+        BigDecimal inPrice1 = new BigDecimal(line.substring(12, 18).trim()).setScale(2, RoundingMode.HALF_UP);
+                                                                                        ^
+  symbol:   variable RoundingMode
+  location: class Main
+Main.java:15: error: cannot find symbol
+        BigDecimal inPrice1 = new BigDecimal(line.substring(12, 18).trim()).setScale(2, RoundingMode.HALF_UP);
+                                  ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:17: error: cannot find symbol
+        BigDecimal inPrice2 = new BigDecimal(line.substring(24, 30).trim()).setScale(2, RoundingMode.HALF_UP);
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:17: error: cannot find symbol
+        BigDecimal inPrice2 = new BigDecimal(line.substring(24, 30).trim()).setScale(2, RoundingMode.HALF_UP);
+                                                                                        ^
+  symbol:   variable RoundingMode
+  location: class Main
+Main.java:17: error: cannot find symbol
+        BigDecimal inPrice2 = new BigDecimal(line.substring(24, 30).trim()).setScale(2, RoundingMode.HALF_UP);
+                                  ^
+  symbol:   class BigDecimal
+  location: class Main
+... (151 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

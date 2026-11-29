@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:46: error: no suitable constructor found for BigDecimal(inQty[i - [...] - 1])
+            BigDecimal value = new BigDecimal(inQty[i - 1].equals("    ") ? "0" : inQty[i - 1]);
+                               ^
+    constructor BigDecimal.BigDecimal(char[]) is not applicable
+      (argument mismatch; bad type in conditional expression
+          String cannot be converted to char[])
+    constructor BigDecimal.BigDecimal(String) is not applicable
+      (argument mismatch; bad type in conditional expression
+          char cannot be converted to String)
+    constructor BigDecimal.BigDecimal(double) is not applicable
+      (argument mismatch; bad type in conditional expression
+          String cannot be converted to double)
+    constructor BigDecimal.BigDecimal(BigInteger) is not applicable
+      (argument mismatch; bad type in conditional expression
+          String cannot be converted to BigInteger)
+    constructor BigDecimal.BigDecimal(int) is not applicable
+      (argument mismatch; bad type in conditional expression
+          String cannot be converted to int)
+    constructor BigDecimal.BigDecimal(long) is not applicable
+      (argument mismatch; bad type in conditional expression
+          String cannot be converted to long)
+Main.java:46: error: char cannot be dereferenced
+            BigDecimal value = new BigDecimal(inQty[i - 1].equals("    ") ? "0" : inQty[i - 1]);
+                                                          ^
+Main.java:48: error: no suitable constructor found for BigDecimal(inCost[i -[...] - 1])
+            BigDecimal cost = new BigDecimal(inCost[i - 1].equals("      ") ? "0" : inCost[i - 1]);
+                              ^
+    constructor BigDecimal.BigDecimal(char[]) is not applicable
+      (argument mismatch; bad type in conditional expression
+          String cannot be converted to char[])
+    constructor BigDecimal.BigDecimal(String) is not applicable
+      (argument mismatch; bad type in conditional expression
+          char cannot be converted to String)
+    constructor BigDecimal.BigDecimal(double) is not applicable
+      (argument mismatch; bad type in conditional expression
+          String cannot be converted to double)
+    constructor BigDecimal.BigDecimal(BigInteger) is not applicable
+      (argument mismatch; bad type in conditional expression
+          String cannot be converted to BigInteger)
+    constructor BigDecimal.BigDecimal(int) is not applicable
+... (178 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

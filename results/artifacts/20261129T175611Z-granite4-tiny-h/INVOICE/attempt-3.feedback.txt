@@ -1,0 +1,6 @@
+The Java program uses floating point, which cannot represent COBOL decimals exactly:
+- line 39: floating-point literal: BigDecimal lineAmount = new BigDecimal(qty).multiply(new BigDecimal(price / 100.0))
+- line 40: floating-point literal: .add(new BigDecimal(qty2).multiply(new BigDecimal(price2 / 100.0)))
+- line 41: floating-point literal: .add(new BigDecimal(qty3).multiply(new BigDecimal(price3 / 100.0)));
+- line 45: floating-point literal: System.out.print(price / 100.0 + "." + (price % 100 < 10 ? "0" + (price % 100) : price % 100) + " = ");
+Use java.math.BigDecimal with explicit scale and RoundingMode instead, and return the complete corrected program in one ```java block.

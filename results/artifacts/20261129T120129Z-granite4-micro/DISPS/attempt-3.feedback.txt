@@ -1,0 +1,30 @@
+The Java program does not compile. javac reported:
+```
+Main.java:19: error: cannot find symbol
+        BigDecimal inAValue = new BigDecimal(inA);
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:19: error: cannot find symbol
+        BigDecimal inAValue = new BigDecimal(inA);
+                                  ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:20: error: cannot find symbol
+        BigDecimal inBValue = new BigDecimal(inB);
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:20: error: cannot find symbol
+        BigDecimal inBValue = new BigDecimal(inB);
+                                  ^
+  symbol:   class BigDecimal
+  location: class Main
+Main.java:23: error: cannot find symbol
+        BigDecimal wsDiff = inAValue.subtract(inBValue);
+        ^
+  symbol:   class BigDecimal
+  location: class Main
+5 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

@@ -1,0 +1,4 @@
+The Java program uses floating point, which cannot represent COBOL decimals exactly:
+- line 18: floating-point type: double price = Double.parseDouble(parts[2]);
+- line 19: floating-point type: double value = qty * price;
+Use java.math.BigDecimal with explicit scale and RoundingMode instead, and return the complete corrected program in one ```java block.

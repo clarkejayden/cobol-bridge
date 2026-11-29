@@ -1,0 +1,15 @@
+The Java program does not compile. javac reported:
+```
+Main.java:49: error: cannot find symbol
+        outFee = wsFee.setScale(2, RoundingMode.HALF_UP).toString();
+        ^
+  symbol:   variable outFee
+  location: class Main
+Main.java:50: error: cannot find symbol
+        System.out.println("FEE " + outFee);
+                                    ^
+  symbol:   variable outFee
+  location: class Main
+2 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

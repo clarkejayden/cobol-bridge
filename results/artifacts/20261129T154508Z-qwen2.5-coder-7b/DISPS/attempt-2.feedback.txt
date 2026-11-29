@@ -1,0 +1,10 @@
+The Java program does not compile. javac reported:
+```
+Main.java:17: error: cannot find symbol
+        BigDecimal WS_DIFF = IN_A.subtract(IN_B, new MathContext(6, RoundingMode.HALF_UP));
+                                                     ^
+  symbol:   class MathContext
+  location: class Main
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

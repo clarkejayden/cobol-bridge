@@ -1,0 +1,13 @@
+The Java program failed at run time for this input record:
+```
+          000000
+```
+```
+exit code 1
+Exception in thread "main" java.lang.NumberFormatException: Character   is neither a decimal digit number, decimal point, nor "e" notation exponential mark.
+	at java.base/java.math.BigDecimal.<init>(BigDecimal.java:608)
+	at java.base/java.math.BigDecimal.<init>(BigDecimal.java:497)
+	at java.base/java.math.BigDecimal.<init>(BigDecimal.java:903)
+	at Main.main(Main.java:17)
+```
+Fix it and return the complete corrected program in one ```java block.

@@ -1,0 +1,14 @@
+The Java program does not compile. javac reported:
+```
+Main.java:29: error: int cannot be dereferenced
+        if (!inScore.compareTo(new BigDecimal(0)).equals(0) ||
+                                                 ^
+Main.java:30: error: int cannot be dereferenced
+                !inScore.compareTo(new BigDecimal(100)).equals(0) ||
+                                                       ^
+Main.java:31: error: int cannot be dereferenced
+                !inAttend.compareTo(new BigDecimal(100)).equals(0)) {
+                                                        ^
+3 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

@@ -1,0 +1,15 @@
+The Java program does not compile. javac reported:
+```
+Main.java:38: error: cannot find symbol
+        outN = wsSum.toPlainString().padStart(4, '0');
+                                    ^
+  symbol:   method padStart(int,char)
+  location: class String
+Main.java:41: error: cannot find symbol
+        outN = wsProd.toPlainString().padStart(4, '0');
+                                     ^
+  symbol:   method padStart(int,char)
+  location: class String
+2 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

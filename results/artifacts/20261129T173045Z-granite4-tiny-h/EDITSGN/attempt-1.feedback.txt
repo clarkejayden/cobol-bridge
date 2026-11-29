@@ -1,0 +1,26 @@
+The Java program does not compile. javac reported:
+```
+Main.java:8: error: cannot find symbol
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+                                                       ^
+  symbol:   class InputStreamReader
+  location: class Main
+Main.java:17: error: no suitable constructor found for BigDecimal(byte[])
+        BigDecimal inAmt = new BigDecimal(inAmtBytes);
+                           ^
+    constructor BigDecimal.BigDecimal(char[]) is not applicable
+      (argument mismatch; byte[] cannot be converted to char[])
+    constructor BigDecimal.BigDecimal(String) is not applicable
+      (argument mismatch; byte[] cannot be converted to String)
+    constructor BigDecimal.BigDecimal(double) is not applicable
+      (argument mismatch; byte[] cannot be converted to double)
+    constructor BigDecimal.BigDecimal(BigInteger) is not applicable
+      (argument mismatch; byte[] cannot be converted to BigInteger)
+    constructor BigDecimal.BigDecimal(int) is not applicable
+      (argument mismatch; byte[] cannot be converted to int)
+    constructor BigDecimal.BigDecimal(long) is not applicable
+      (argument mismatch; byte[] cannot be converted to long)
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+2 errors
+```
+Fix every error and return the complete corrected program in one ```java block.
