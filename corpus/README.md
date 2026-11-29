@@ -52,4 +52,39 @@ condition edges, and random files of up to 8 records whose text fields often
 repeat the previous record's value, so control breaks happen). Every output
 file is compared with GnuCOBOL's, as well as stdout.
 
+## Probe programs (`probes/`)
+
+Sixteen tiny programs, each isolating one construct, so a pass/fail grid of
+probe × model shows which COBOL feature a model cannot translate. They print
+their results with plain `DISPLAY`, so the display probes (`DISP9`, `DISPS`,
+`EDITZ`, `EDITSGN`) are also part of every other probe: read a feature probe's
+failure together with the diagnosis tags, which say which field went wrong.
+
+| Probe | Construct |
+|---|---|
+| `DISP9` | `DISPLAY` of unedited unsigned numbers (leading zeros, implied decimal point) |
+| `DISPS` | `DISPLAY` of unedited signed numbers |
+| `EDITZ` | Zero suppression, comma insertion, an all-`Z` field, `*` check protection |
+| `EDITSGN` | `-`, `+`, trailing sign, `CR`, `DB`, floating `-` and `$` |
+| `ROUNDING` | Truncation versus `ROUNDED` in `COMPUTE` and `DIVIDE` |
+| `SIZEERR` | `ON SIZE ERROR` / `NOT ON SIZE ERROR`, target left unchanged |
+| `REDEF` | `REDEFINES` splitting a date, text tested `IS NUMERIC` |
+| `TABSRCH` | A literal table via `REDEFINES`, `OCCURS ... INDEXED BY`, `SEARCH ... AT END` |
+| `STRNG` | `STRING ... DELIMITED BY ... WITH POINTER ON OVERFLOW` |
+| `UNSTR` | `UNSTRING ... DELIMITED BY ... TALLYING IN` |
+| `INSPCT` | `INSPECT TALLYING` (`ALL`, `LEADING`), `REPLACING`, `CONVERTING` |
+| `EVAL` | `EVALUATE TRUE ALSO TRUE` with 88-level ranges, `ANY`, `OTHER` |
+| `MOVEX` | Alphanumeric padding and truncation, `JUSTIFIED RIGHT`, numeric truncation |
+| `READEND` | A `READ ... AT END` loop over a file |
+| `WRITEFR` | `WRITE ... FROM` a report line with `FILLER` and edited fields |
+| `CTLBRK` | A control break: subtotal on key change, then a grand total |
+
+## Held-out programs (`holdout/`)
+
+Two programs written before any tuning starts (`INVOICE`, `SHIPPING`). They mix
+the constructs above the way the main corpus does, and they are only run to
+check that a change which helps on the tuning programs also helps on programs
+it was not tuned on. Their outputs and diffs are not read while changing
+prompts or the harness.
+
 All programs and copybooks here are original; see [`SOURCES.md`](SOURCES.md).

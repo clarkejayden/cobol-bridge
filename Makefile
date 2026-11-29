@@ -1,7 +1,7 @@
 MODEL ?= granite4:micro
 ATTEMPTS ?= 3
 
-.PHONY: help doctor install test lint typecheck check demo eval eval-batch report
+.PHONY: help doctor install test lint typecheck check demo eval eval-batch eval-probes report diagnose
 
 help:
 	@echo "make doctor     check toolchain, Ollama and model"
@@ -10,7 +10,9 @@ help:
 	@echo "make demo       translate and verify one corpus program"
 	@echo "make eval       evaluate the whole corpus (MODEL=$(MODEL))"
 	@echo "make eval-batch evaluate the file-based batch corpus (MODEL=$(MODEL))"
+	@echo "make eval-probes evaluate the one-feature probe programs (MODEL=$(MODEL))"
 	@echo "make report     write results/report.md and results/report.html"
+	@echo "make diagnose   re-run saved attempts and tag every error"
 
 doctor:
 	@scripts/doctor.sh $(MODEL)
@@ -38,6 +40,12 @@ eval:
 
 eval-batch:
 	uv run cobol-bridge eval corpus/batch --model $(MODEL) --max-attempts $(ATTEMPTS)
+
+eval-probes:
+	uv run cobol-bridge eval corpus/probes --model $(MODEL) --max-attempts $(ATTEMPTS)
+
+diagnose:
+	uv run cobol-bridge diagnose > /dev/null
 
 report:
 	uv run cobol-bridge report > /dev/null

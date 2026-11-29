@@ -54,3 +54,25 @@ def test_batch_program_runs_on_every_case(path: Path, toolchain: Toolchain) -> N
         assert all(f"=== {f} ===".encode() in out for f in outputs), name
     # Files with data make it into the outputs (not only the empty-file case).
     assert len(set(baseline.outputs.values())) > len(cases) // 2
+
+
+PROBES = sorted((CORPUS / "probes").glob("*.cbl"))
+HOLDOUT = sorted((CORPUS / "holdout").glob("*.cbl"))
+
+
+def test_probe_and_holdout_corpora() -> None:
+    assert len(PROBES) == 16
+    assert {p.stem for p in HOLDOUT} == {"INVOICE", "SHIPPING"}
+
+
+@pytest.mark.toolchain
+@pytest.mark.parametrize("path", PROBES + HOLDOUT, ids=lambda p: p.stem)
+def test_probe_runs_on_every_case(path: Path, toolchain: Toolchain) -> None:
+    """Every case runs cleanly, and the cases are not all alike."""
+    source = path.read_text()
+    io = program_io(source)
+    outputs = tuple(s.assign for s in io.outputs)
+    cases = generate_cases(source, seed=42, program=path.stem, io=io)
+    baseline = cobol_baseline(source, cases, toolchain, outputs)
+    assert not baseline.dropped
+    assert len(set(baseline.outputs.values())) >= 6

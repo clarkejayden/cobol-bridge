@@ -1,6 +1,6 @@
 # Corpus sources
 
-Every program and copybook in `corpus/` and `corpus/batch/` was written for
+Every program and copybook in `corpus/` and its subfolders was written for
 this project and is licensed under Apache-2.0 with the rest of the repository.
 No third-party COBOL is included.
 
@@ -13,3 +13,5 @@ redistribution.
 | `corpus/*.cbl` (10 programs) | written for cobol-bridge | Apache-2.0 |
 | `corpus/batch/*.cbl` (4 programs) | written for cobol-bridge | Apache-2.0 |
 | `corpus/batch/copybooks/*.cpy` (2 copybooks) | written for cobol-bridge | Apache-2.0 |
+| `corpus/probes/*.cbl` (16 programs) | written for cobol-bridge | Apache-2.0 |
+| `corpus/holdout/*.cbl` (2 programs) | written for cobol-bridge | Apache-2.0 |
