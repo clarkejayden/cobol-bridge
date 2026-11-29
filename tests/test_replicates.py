@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from cobol_bridge.report.replicates import group_replicates, render_replicates
+from cobol_bridge.report.replicates import (
+    group_replicates,
+    render_program_grid,
+    render_replicates,
+)
 
 
 def rec_with_seed(run_id: str, seed: int, program: str, **kw: Any) -> dict[str, Any]:
@@ -62,3 +66,11 @@ def test_spread_across_seeds() -> None:
 def test_single_seed_is_not_a_replicate() -> None:
     assert group_replicates(runs(42, "r1", (1, 1))) == []
     assert render_replicates([]) == ""
+
+
+def test_program_grid() -> None:
+    records = [*runs(42, "r1", (3, 10)), *runs(43, "r2", (5, 10))]
+    records[1]["passed"] = True
+    grid = render_program_grid(group_replicates(records))
+    assert "| `P1` | pass 0/2 · 3 to 5 of 10 |" in grid
+    assert "| `P2` | pass 1/2 · 10 of 10 |" in grid

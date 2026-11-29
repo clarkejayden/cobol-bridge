@@ -85,3 +85,40 @@ def render_replicates(groups: list[Replicates], corpus: str = "corpus") -> str:
             f"| {_spread([r.cases_passed for r in g.runs])}{of} |"
         )
     return "\n".join(lines) + "\n"
+
+
+def _cell(records: list[Record], generated: int) -> str:
+    """'pass 1/3 · 12 to 23 of 23': seeds passing, then the range of cases matched."""
+    passes = sum(bool(r["passed"]) for r in records)
+    matched = [int(r["tests_passed"]) for r in records]
+    lo, hi = min(matched), max(matched)
+    cases = f"{lo}" if lo == hi else f"{lo} to {hi}"
+    return f"pass {passes}/{len(records)} · {cases} of {generated}"
+
+
+def render_program_grid(groups: list[Replicates], corpus: str = "corpus") -> str:
+    """One row per program, one column per configuration: passes across seeds and cases matched.
+
+    For the probe corpus this is the feature x model grid.
+    """
+    if not groups:
+        return ""
+    programs = sorted({r["program"] for g in groups for run in g.runs for r in run.records})
+    head = "| Program | " + " | ".join(f"`{g.model}`<br>{g.config}" for g in groups) + " |"
+    lines = [
+        f"## Per program across seeds: {corpus}",
+        "",
+        "Each cell: the seeds in which the program passed, then the range of test cases "
+        "matched by the final attempt across seeds.",
+        "",
+        head,
+        "|---|" + "---|" * len(groups),
+    ]
+    for program in programs:
+        cells = []
+        for g in groups:
+            recs = [r for run in g.runs for r in run.records if r["program"] == program]
+            total = max(int(r.get("cases_generated") or r["tests_total"]) for r in recs)
+            cells.append(_cell(recs, total))
+        lines.append(f"| `{program}` | " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"
