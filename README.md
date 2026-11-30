@@ -152,6 +152,26 @@ No probe passed for any model or seed. In 11 of the 16 the wrong columns fall on
 construct being tested (a size-error branch, a `REDEFINES`, a `STRING` target), not only
 on how numbers are printed. Repairs returned identical code in 35–46% of cases.
 
+**Mechanical fixes (step 2).** The harness now adds missing JDK imports, strips prose
+around the code, and answers a floating-point rejection with the BigDecimal form of each
+rejected line (`--fix imports --fix prose --fix float-hints`). Both Granite models were
+rerun on the same seeds. Write-up: [`docs/step2-fixes.md`](docs/step2-fixes.md).
+
+| Cases matched, seeds 42 / 43 / 44 | micro | micro + fixes | tiny-h | tiny-h + fixes |
+|---|---|---|---|---|
+| 10 programs (of 271) | 13 / 32 / 29 | 7 / 16 / 20 | 6 / 6 / 6 | 13 / 13 / 6 |
+| 16 probes (of 354) | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 8 | 0 / 0 / 8 |
+| 2 held-out (of 65) | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 7 / 0 | 7 / 0 / 7 |
+
+Still no pass, and neither model beats its step 1 range on every seed. The import fix
+made 52 attempts compile, and `micro` translations ending on a compile error fell from 39
+to 28 of 78, but the code that now compiles is still wrong. On the probes, `micro`'s
+compile rate (12 / 11 / 10 against 7–8) is the one figure above step 1's range on every seed. The hints got `tiny-h` past
+a floating-point rejection for the first time (CURRENCY, 2 seeds). `micro`'s drop is one
+program: with the imports added, its repair prompt for SALESTAX showed one error instead
+of eight, and the repair broke code that the longer error list had led it to rewrite
+correctly.
+
 **Fitting on 8 GB.** `granite4:micro` (2.1 GB) and `granite4:tiny-h` (4.4 GB) ran 100%
 on the GPU. `qwen2.5-coder:7b` (5.4 GB loaded) ran 85% GPU / 15% CPU, which is why it
 is the slowest. `tiny-h` is the fastest because only about 1B of its 7B parameters are
@@ -293,6 +313,7 @@ corpus/probes/      16 one-feature probe programs
 corpus/holdout/     2 held-out programs, not read while tuning
 docs/findings.md    where the models fail, with numbers
 docs/measurement.md step 1: noise bands, feature grid, every error ranked
+docs/step2-fixes.md step 2: harness fixes, judged against step 1's seeds
 results/            results.jsonl and per-attempt artifacts
 tests/              unit tests (no Ollama needed)
 scripts/doctor.sh   toolchain check
@@ -303,9 +324,10 @@ scripts/doctor.sh   toolchain check
 - **Done:** single-record corpus, repair strategies, formatting examples, the `Pic`
   helper, file I/O with copybooks, the failure analysis in `docs/findings.md`, and
   step 1's measurement (noise bands, probes, per-field diagnosis) in
-  `docs/measurement.md`.
-- **Next:** add missing standard imports mechanically before compiling, repair feedback
-  that points at the first differing line and its field, fixes for the constructs that
+  `docs/measurement.md`, and step 2's harness fixes (imports, prose, floating-point
+  hints) in `docs/step2-fixes.md`.
+- **Next:** repair feedback that points at the first differing line and its field,
+  tested against the current feedback rather than assumed better; fixes for the constructs that
   fail on their own logic (size error, `REDEFINES`, string verbs), each judged on three
   seeds and then on the held-out programs; larger models where hardware allows.
 
