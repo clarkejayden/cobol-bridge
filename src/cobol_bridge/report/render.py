@@ -55,6 +55,8 @@ class RunSummary:
             extra += f", fixes: {self.fixes.replace('+', ', ')}"
         if self.feedback != "full":
             extra += f", {self.feedback} feedback"
+        if self.repair_strategy == "sample":
+            return f"sampling, best attempt kept{extra}"
         return f"{self.repair_strategy} repair{extra}"
 
 

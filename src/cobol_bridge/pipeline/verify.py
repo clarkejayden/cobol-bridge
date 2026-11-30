@@ -28,6 +28,7 @@ from cobol_bridge.sandbox.toolchain import Toolchain
 MAX_TIMEOUTS = 2  # stop running a translation after this many timed-out cases
 MAX_COMPILE_ERROR_LINES = 40
 MAX_FILE_BYTES = 1_000_000
+CLASS_NOT_FOUND = b"Could not find or load main class"
 _case_dirs = itertools.count(1)
 
 
@@ -74,6 +75,7 @@ class VerifyResult:
     java: str | None = None  # the code verified, after any harness fixes
     fixes_applied: list[str] = field(default_factory=list)  # what each fix changed
     stage_before_fixes: str = ""  # where the unfixed code stopped, when a fix changed it
+    harness_reruns: list[str] = field(default_factory=list)  # cases re-run after a harness fault
 
     @property
     def compile_ok(self) -> bool:
@@ -198,6 +200,7 @@ def verify_java(
                 )
             )
         results: list[CaseResult] = []
+        reruns: list[str] = []
         timeouts = 0
         for case in baseline.cases:
 
@@ -212,6 +215,19 @@ def verify_java(
                 results.append(result(False, "skipped"))
                 continue
             res, compared = run_case(outcome.program, case, baseline.output_files)
+            if _class_not_found(res) and not any("not found again" in r for r in reruns):
+                # A harness failure, not the model's: once (step 2, LOAN) every case of a
+                # compiled translation failed this way and a re-run matched 5. Recompile and
+                # run the case again; record that it happened either way. If the class is
+                # still missing (e.g. the model declared a package), stop retrying.
+                outcome = compile_java(ws, tc, java, support)
+                if outcome.program is None:  # pragma: no cover - compiled a moment ago
+                    raise RuntimeError("javac failed on code that just compiled")
+                res, compared = run_case(outcome.program, case, baseline.output_files)
+                reruns.append(
+                    f"{case.name}: main class not found; recompiled and re-ran: "
+                    + ("not found again" if _class_not_found(res) else "ran")
+                )
             if res.timed_out:
                 timeouts += 1
                 results.append(result(False, "timeout", "timed out"))
@@ -225,4 +241,9 @@ def verify_java(
                 kind = "pass" if cmp.match else "mismatch"
                 results.append(result(cmp.match, kind, cmp.diff, b"" if cmp.match else compared))
     stage = Stage.PASSED if results and all(r.passed for r in results) else Stage.RUN
-    return done(VerifyResult(stage, cases=results))
+    return done(VerifyResult(stage, cases=results, harness_reruns=reruns))
+
+
+def _class_not_found(res: ExecResult) -> bool:
+    """The JVM could not find the compiled Main class: a harness fault, not the model's."""
+    return res.returncode != 0 and CLASS_NOT_FOUND in res.stderr

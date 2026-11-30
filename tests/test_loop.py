@@ -198,3 +198,71 @@ def test_missing_output_file_is_reported(toolchain: Toolchain, tmp_path: Path) -
     feedback = (tmp_path / "TXNSPLIT" / "attempt-1.feedback.txt").read_text()
     assert "+=== BADFILE (not created) ===" in feedback
     assert "file TXNFILE (" in feedback and "output file NAME" in feedback
+
+
+def test_sample_strategy_never_sends_feedback(toolchain: Toolchain, tmp_path: Path) -> None:
+    rec, provider = run(
+        [java("wrong_output"), java("compile_error"), java("compile_error")],
+        toolchain,
+        tmp_path,
+        strategy="sample",
+    )
+    # Every attempt is the original request, at the same settings as fresh repairs.
+    first = provider.calls[1]
+    assert all(call == first for call in provider.calls[2:])
+    assert [p.temperature for p in provider.params] == [0.0, 0.0, 0.4, 0.4]
+    assert [p.seed for p in provider.params] == [42, 42, 43, 44]
+    # The best attempt is the result, not the last; feedback is still saved for diagnosis.
+    assert rec.attempts == 3 and rec.kept_attempt == 1
+    assert rec.final_stage == "run" and rec.compile_ok
+    assert 0 < rec.tests_passed == rec.attempt_log[0].tests_passed
+    assert (tmp_path / "SALESTAX" / "attempt-1.feedback.txt").exists()
+    assert rec.repair_strategy == "sample" and rec.repair_temperature == 0.4
+
+
+def test_sample_strategy_stops_on_a_pass(toolchain: Toolchain, tmp_path: Path) -> None:
+    rec, _ = run([java("compile_error"), java("correct")], toolchain, tmp_path, strategy="sample")
+    assert rec.passed and rec.attempts == 2 and rec.kept_attempt == 2
+
+
+def test_repair_result_is_the_last_attempt(toolchain: Toolchain, tmp_path: Path) -> None:
+    rec, _ = run([java("wrong_output"), java("compile_error")], toolchain, tmp_path, attempts=2)
+    assert rec.kept_attempt == 2 and rec.final_stage == "compile"
+
+
+def test_missing_main_class_is_recompiled_and_rerun(
+    toolchain: Toolchain, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Step 2 recorded a LOAN attempt as `Could not find or load main class Main` on every
+    case, which a re-run did not reproduce. Simulate it by deleting the compiled classes
+    before the first Java case: the harness recompiles, re-runs and records it."""
+    import shutil
+
+    from cobol_bridge.pipeline import verify
+
+    real = verify.run_case
+    deleted: list[bool] = []
+
+    def flaky(program, case, output_files):  # type: ignore[no-untyped-def]
+        classes = program.ws.root / "classes"
+        if classes.exists() and not deleted:
+            shutil.rmtree(classes)
+            deleted.append(True)
+        return real(program, case, output_files)
+
+    monkeypatch.setattr(verify, "run_case", flaky)
+    rec, _ = run([java("correct")], toolchain, tmp_path, attempts=1)
+    assert deleted and rec.passed
+    reruns = rec.attempt_log[0].harness_reruns
+    assert len(reruns) == 1 and reruns[0].endswith("recompiled and re-ran: ran")
+
+
+def test_missing_main_class_from_the_model_is_retried_once(
+    toolchain: Toolchain, tmp_path: Path
+) -> None:
+    packaged = java("correct").replace("```java\n", "```java\npackage tax;\n", 1)
+    rec, _ = run([packaged], toolchain, tmp_path, attempts=1)
+    a = rec.attempt_log[0]
+    assert a.stage == "run" and a.tests_passed == 0
+    assert a.harness_reruns == [a.harness_reruns[0]]
+    assert a.harness_reruns[0].endswith("not found again")

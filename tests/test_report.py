@@ -70,6 +70,15 @@ def test_prompt_variants_reported_separately() -> None:
     assert {s.config for s in runs} == {"fresh repair", "fresh repair, examples prompt"}
 
 
+def test_sampling_runs_are_their_own_configuration() -> None:
+    records = [
+        rec("20260101-a", "m1", "P1"),
+        rec("20260102-a", "m1", "P1", repair_strategy="sample"),
+    ]
+    runs = select_runs(records)
+    assert {s.config for s in runs} == {"fresh repair", "sampling, best attempt kept"}
+
+
 def test_metrics() -> None:
     records = [
         rec("r", "m", "A", **PASS),

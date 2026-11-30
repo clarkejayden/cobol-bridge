@@ -33,6 +33,8 @@ from cobol_bridge.pipeline.verify import (
 from cobol_bridge.sandbox.toolchain import Toolchain
 
 Log = Callable[[str], None]
+SAMPLE = "sample"
+REPAIR_STRATEGIES = ("fresh", "replay", SAMPLE)
 
 
 @dataclass(frozen=True)
@@ -48,6 +50,9 @@ class PipelineConfig:
     #              with a different seed per attempt.
     #   "replay" - the Phase 1 behaviour: the failing answer replayed as the assistant's
     #              own turn, then the feedback, at the first attempt's settings.
+    #   "sample" - no repair: every attempt is a new, independent answer to the original
+    #              request, at the same settings as "fresh"; the best attempt (most cases
+    #              matched) is the result, not the last.
     repair_strategy: str = "fresh"
     repair_temperature: float = 0.4
     # "base": the translation rules only; "examples": plus worked DISPLAY examples;
@@ -85,6 +90,7 @@ class AttemptRecord:
     llm_latency_s: float
     fixes_applied: list[str] = field(default_factory=list)  # what harness fixes changed
     stage_before_fixes: str = ""  # where the model's own code stopped, if a fix changed it
+    harness_reruns: list[str] = field(default_factory=list)  # cases re-run after a harness fault
 
 
 @dataclass
@@ -108,6 +114,8 @@ class RunRecord:
     fixes: list[str] = field(default_factory=list)  # harness fixes enabled for this run
     feedback: str = FULL  # how wrong output was reported in repairs
     attempts: int = 0
+    kept_attempt: int = 0  # the attempt the result fields describe: the last, or under
+    #                       "sample" the best
     passed: bool = False
     passed_first_try: bool = False
     final_stage: str = ""
@@ -217,7 +225,7 @@ def translate_program(
         input_seed=cfg.input_seed,
         repair_strategy=cfg.repair_strategy,
         repair_temperature=(
-            cfg.repair_temperature if cfg.repair_strategy == "fresh" else p.temperature
+            cfg.repair_temperature if cfg.repair_strategy != "replay" else p.temperature
         ),
         prompt_variant=cfg.prompt_variant,
         fixes=sorted(cfg.fixes),
@@ -299,15 +307,36 @@ def translate_program(
         )
         art.write(f"attempt-{attempt}.feedback.txt", feedback)
         previous = java
-        if cfg.repair_strategy == "replay":
+        if cfg.repair_strategy == SAMPLE:
+            messages = [system, request]  # the feedback is saved but never sent
+        elif cfg.repair_strategy == "replay":
             messages = [system, request, Message("assistant", resp.text), Message("user", feedback)]
         else:
             repair = prompts.repair(request.content, java or resp.text, feedback)
             messages = [system, Message("user", repair)]
 
+    if cfg.repair_strategy == SAMPLE:
+        _keep_best(rec)
     rec.wall_s = round(time.monotonic() - start, 2)
     rec.llm_latency_s = round(rec.llm_latency_s, 2)
     return rec
+
+
+_STAGE_ORDER = ["no_code", "static_check", "compile", "run", "passed"]
+
+
+def _keep_best(rec: RunRecord) -> None:
+    """Point the record's result fields at its best attempt: furthest stage, then most
+    cases matched; the earliest attempt wins a tie."""
+    best = max(
+        rec.attempt_log,
+        key=lambda a: (_STAGE_ORDER.index(a.stage), a.tests_passed, -a.attempt),
+    )
+    rec.kept_attempt = best.attempt
+    rec.final_stage = best.stage
+    rec.compile_ok = best.compile_ok
+    rec.tests_passed = best.tests_passed
+    rec.tests_total = best.tests_total
 
 
 def _describe_inputs(io: ProgramIO) -> str:
@@ -334,6 +363,7 @@ def _record_attempt(
     failure: str,
 ) -> None:
     rec.attempts = attempt
+    rec.kept_attempt = attempt
     rec.final_stage = str(vr.stage)
     rec.compile_ok = vr.compile_ok
     rec.tests_passed = vr.passed
@@ -354,8 +384,16 @@ def _record_attempt(
             llm_latency_s=round(resp.latency_s, 2),
             fixes_applied=vr.fixes_applied,
             stage_before_fixes=vr.stage_before_fixes,
+            harness_reruns=vr.harness_reruns,
         )
     )
 
 
-__all__ = ["Baseline", "PipelineConfig", "RunRecord", "translate_program"]
+__all__ = [
+    "REPAIR_STRATEGIES",
+    "SAMPLE",
+    "Baseline",
+    "PipelineConfig",
+    "RunRecord",
+    "translate_program",
+]

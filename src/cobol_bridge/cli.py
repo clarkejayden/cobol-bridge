@@ -15,7 +15,12 @@ from cobol_bridge.llm.ollama import OllamaProvider
 from cobol_bridge.llm.prompts import PROMPT_VARIANTS
 from cobol_bridge.pipeline.fixes import FIXES, IMPORTS, PROSE
 from cobol_bridge.pipeline.focused import FEEDBACK, FULL
-from cobol_bridge.pipeline.loop import PipelineConfig, RunRecord, translate_program
+from cobol_bridge.pipeline.loop import (
+    REPAIR_STRATEGIES,
+    PipelineConfig,
+    RunRecord,
+    translate_program,
+)
 from cobol_bridge.report.diagnose import (
     AttemptDiagnosis,
     Program,
@@ -63,7 +68,9 @@ RepairOpt = Annotated[
     str,
     typer.Option(
         help="fresh: new prompt quoting the failing code, sampled at --repair-temperature; "
-        "replay: replay the answer as the model's own turn (Phase 1 behaviour)."
+        "replay: replay the answer as the model's own turn (Phase 1 behaviour); "
+        "sample: no repair, each attempt answers the original request afresh and the "
+        "best attempt is kept."
     ),
 ]
 RepairTempOpt = Annotated[float, typer.Option(help="Temperature for repair attempts (fresh).")]
@@ -155,8 +162,8 @@ def _config(
     if unknown:
         _echo(f"error: unknown --fix {', '.join(unknown)}; choose from {', '.join(FIXES)}")
         raise typer.Exit(2)
-    if repair_strategy not in ("fresh", "replay"):
-        _echo("error: --repair-strategy must be 'fresh' or 'replay'")
+    if repair_strategy not in REPAIR_STRATEGIES:
+        _echo(f"error: --repair-strategy must be one of {', '.join(REPAIR_STRATEGIES)}")
         raise typer.Exit(2)
     if prompt_variant not in PROMPT_VARIANTS:
         _echo(f"error: --prompt-variant must be one of {', '.join(PROMPT_VARIANTS)}")
@@ -415,12 +422,14 @@ def diagnose(
     runs = len({r["run_id"] for r in records})
     config = f"{variant} prompt" + (f", fixes: {wanted.replace('+', ', ')}" if wanted else "")
     config += f", {feedback} feedback" if feedback != FULL else ""
+    config += f", {strategy} strategy" if strategy != "fresh" else ""
     title = f"Every error: {corpus}, {config}, {runs} runs"
     markdown = render(diagnoses, title)
     name = (
         f"{corpus.split('/')[-1]}-{variant}"
         + (f"-fix-{wanted.replace('+', '-')}" if wanted else "")
         + (f"-fb-{feedback}" if feedback != FULL else "")
+        + (f"-{strategy}" if strategy != "fresh" else "")
     )
     target = out or results.parent / f"diagnosis-{name}.md"
     target.write_text(markdown, encoding="utf-8")
