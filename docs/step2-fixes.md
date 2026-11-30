@@ -136,7 +136,10 @@ runs cannot separate the two.
 ## 4. Where the errors went
 
 `cobol-bridge diagnose` re-ran all 504 attempts of the 18 runs with the fixes enabled; every one
-stopped at the stage it was recorded at. Failed attempts showing each error, before → after
+stopped at the stage it was recorded at. (Step 3 later checked case counts too: one
+attempt, `micro` seed 43 LOAN attempt 3, was recorded as `Could not find or load main class
+Main` on every input but matches 5 of 23 when re-run, so that seed's 16 would be 21. See
+[`step3-feedback.md`](step3-feedback.md).) Failed attempts showing each error, before → after
 (of 90 attempts per model on the 10 programs, 144 on the probes):
 
 | Error | micro, 10 programs | tiny-h, 10 programs | micro, probes | tiny-h, probes |

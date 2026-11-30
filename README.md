@@ -172,6 +172,25 @@ program: with the imports added, its repair prompt for SALESTAX showed one error
 of eight, and the repair broke code that the longer error list had led it to rewrite
 correctly.
 
+**Focused repair feedback (step 3).** Instead of the first failing input's diff, the repair
+prompt names one problem: the error seen in the most failing inputs, its output line,
+columns, and the COBOL item and PIC that printed them, plus the inputs that already match
+(`--feedback focused`). Both Granite models were rerun with step 2's fixes on the same seeds.
+Write-up: [`docs/step3-feedback.md`](docs/step3-feedback.md).
+
+| Cases matched, seeds 42 / 43 / 44 | micro + fixes | micro, focused | tiny-h + fixes | tiny-h, focused |
+|---|---|---|---|---|
+| 10 programs (of 271) | 7 / 16 / 20 | 7 / 19 / 20 | 13 / 13 / 6 | 13 / 13 / 6 |
+| 16 probes (of 354) | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 8 | 0 / 0 / 8 |
+| 2 held-out (of 65) | 0 / 0 / 0 | 0 / 0 / 0 | 7 / 0 / 7 | 7 / 7 / 7 |
+
+No pass, and no gain beyond the noise. `micro`'s +3 on seed 43 comes from one step 2
+attempt that failed with a harness error (`Could not find or load main class Main`); re-run,
+it matches 5 cases. Focused repairs removed or shrank the named problem more often (25 of 90
+repairs that ran, against 16 of 96), but that almost never made a whole input match, and
+45% of repairs still returned identical code under either feedback. Focused feedback stays
+an option; the default is unchanged.
+
 **Fitting on 8 GB.** `granite4:micro` (2.1 GB) and `granite4:tiny-h` (4.4 GB) ran 100%
 on the GPU. `qwen2.5-coder:7b` (5.4 GB loaded) ran 85% GPU / 15% CPU, which is why it
 is the slowest. `tiny-h` is the fastest because only about 1B of its 7B parameters are
@@ -314,6 +333,7 @@ corpus/holdout/     2 held-out programs, not read while tuning
 docs/findings.md    where the models fail, with numbers
 docs/measurement.md step 1: noise bands, feature grid, every error ranked
 docs/step2-fixes.md step 2: harness fixes, judged against step 1's seeds
+docs/step3-feedback.md step 3: focused repair feedback against the current feedback
 results/            results.jsonl and per-attempt artifacts
 tests/              unit tests (no Ollama needed)
 scripts/doctor.sh   toolchain check
@@ -325,9 +345,9 @@ scripts/doctor.sh   toolchain check
   helper, file I/O with copybooks, the failure analysis in `docs/findings.md`, and
   step 1's measurement (noise bands, probes, per-field diagnosis) in
   `docs/measurement.md`, and step 2's harness fixes (imports, prose, floating-point
-  hints) in `docs/step2-fixes.md`.
-- **Next:** repair feedback that points at the first differing line and its field,
-  tested against the current feedback rather than assumed better; fixes for the constructs that
+  hints) in `docs/step2-fixes.md`, and step 3's focused repair feedback (no gain; kept
+  as an option) in `docs/step3-feedback.md`.
+- **Next:** repairs that return identical code (45% of them); fixes for the constructs that
   fail on their own logic (size error, `REDEFINES`, string verbs), each judged on three
   seeds and then on the held-out programs; larger models where hardware allows.
 
