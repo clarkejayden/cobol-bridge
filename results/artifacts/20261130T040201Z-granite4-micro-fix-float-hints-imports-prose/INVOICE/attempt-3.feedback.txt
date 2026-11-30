@@ -1,0 +1,40 @@
+The Java program does not compile. javac reported:
+```
+Main.java:32: error: bad operand types for binary operator '*'
+                wsLineAmt = inQty(wsI) * inPrice(wsI);
+                                       ^
+  first type:  int
+  second type: BigDecimal
+Main.java:62: error: cannot find symbol
+        return wsI == 1 ? inQty1 : (wsI == 2 ? inQty2 : inQty3);
+                          ^
+  symbol:   variable inQty1
+  location: class Main
+Main.java:62: error: cannot find symbol
+        return wsI == 1 ? inQty1 : (wsI == 2 ? inQty2 : inQty3);
+                                               ^
+  symbol:   variable inQty2
+  location: class Main
+Main.java:62: error: cannot find symbol
+        return wsI == 1 ? inQty1 : (wsI == 2 ? inQty2 : inQty3);
+                                                        ^
+  symbol:   variable inQty3
+  location: class Main
+Main.java:66: error: cannot find symbol
+        return wsI == 1 ? inPrice1 : (wsI == 2 ? inPrice2 : inPrice3);
+                          ^
+  symbol:   variable inPrice1
+  location: class Main
+Main.java:66: error: cannot find symbol
+        return wsI == 1 ? inPrice1 : (wsI == 2 ? inPrice2 : inPrice3);
+                                                 ^
+  symbol:   variable inPrice2
+  location: class Main
+Main.java:66: error: cannot find symbol
+        return wsI == 1 ? inPrice1 : (wsI == 2 ? inPrice2 : inPrice3);
+                                                            ^
+  symbol:   variable inPrice3
+  location: class Main
+7 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

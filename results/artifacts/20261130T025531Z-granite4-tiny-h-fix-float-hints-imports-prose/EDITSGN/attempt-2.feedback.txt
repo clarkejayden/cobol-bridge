@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:29: error: no suitable method found for abs(BigDecimal)
+        String outMinus = String.format("%010.2f", Math.abs(inAmt)).replace('.', ',');
+                                                       ^
+    method Math.abs(int) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to int)
+    method Math.abs(long) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to long)
+    method Math.abs(float) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to float)
+    method Math.abs(double) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to double)
+Main.java:30: error: no suitable method found for abs(BigDecimal)
+        String outPlus = String.format("%010.2f", Math.abs(inAmt)).replace('.', ',');
+                                                      ^
+    method Math.abs(int) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to int)
+    method Math.abs(long) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to long)
+    method Math.abs(float) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to float)
+    method Math.abs(double) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to double)
+Main.java:31: error: no suitable method found for abs(BigDecimal)
+        String outTrail = String.format("%010.2f", Math.abs(inAmt)).replace('.', ',') + "-";
+                                                       ^
+    method Math.abs(int) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to int)
+    method Math.abs(long) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to long)
+    method Math.abs(float) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to float)
+    method Math.abs(double) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to double)
+Main.java:32: error: no suitable method found for abs(BigDecimal)
+        String outCr = String.format("%010.2f", Math.abs(inAmt)).replace('.', ',') + "CR";
+                                                    ^
+    method Math.abs(int) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to int)
+    method Math.abs(long) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to long)
+... (38 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

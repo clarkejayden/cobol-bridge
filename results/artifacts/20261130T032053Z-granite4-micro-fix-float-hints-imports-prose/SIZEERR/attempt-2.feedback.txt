@@ -1,0 +1,11 @@
+The Java program failed at run time for this input record:
+```
+000000
+```
+```
+exit code 1
+Exception in thread "main" java.util.NoSuchElementException: No line found
+	at java.base/java.util.Scanner.nextLine(Scanner.java:1660)
+	at Main.main(Main.java:10)
+```
+Fix it and return the complete corrected program in one ```java block.

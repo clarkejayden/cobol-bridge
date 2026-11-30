@@ -1,0 +1,14 @@
+The Java program does not compile. javac reported:
+```
+Main.java:34: error: cannot find symbol
+        BigDecimal wsBalance = inPrincipal.toBigDecimal(0);
+                                          ^
+  symbol:   method toBigDecimal(int)
+  location: variable inPrincipal of type BigDecimal
+Main.java:41: error: incompatible types: BigInteger cannot be converted to BigDecimal
+                .multiply(BigInteger.valueOf(inYears));
+                                            ^
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+2 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

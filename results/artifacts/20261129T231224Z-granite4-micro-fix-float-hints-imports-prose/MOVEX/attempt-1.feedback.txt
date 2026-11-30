@@ -1,0 +1,15 @@
+The Java program does not compile. javac reported:
+```
+Main.java:10: error: cannot find symbol
+        line = java.util.StringJoiner.join(" ", java.util.Arrays.asList(line.split(" ", -1)));
+                                     ^
+  symbol:   method join(String,List<String>)
+  location: class StringJoiner
+Main.java:11: error: cannot find symbol
+        line = java.util.StringJoiner.join(" ", java.util.Arrays.asList(line.split(" ", 16)));
+                                     ^
+  symbol:   method join(String,List<String>)
+  location: class StringJoiner
+2 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

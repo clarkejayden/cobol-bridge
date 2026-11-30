@@ -1,0 +1,41 @@
+The Java program does not compile. javac reported:
+```
+Main.java:26: error: unreported exception IOException; must be caught or declared to be thrown
+                    printSub(writer, prevDept, subTotal, grandTotal);
+                            ^
+Main.java:25: error: local variables referenced from a lambda expression must be final or effectively final
+                if (!line.isEmpty() && !dept.equals(prevDept) && !prevDept.isEmpty()) {
+                                                    ^
+Main.java:25: error: local variables referenced from a lambda expression must be final or effectively final
+                if (!line.isEmpty() && !dept.equals(prevDept) && !prevDept.isEmpty()) {
+                                                                  ^
+Main.java:26: error: local variables referenced from a lambda expression must be final or effectively final
+                    printSub(writer, prevDept, subTotal, grandTotal);
+                                     ^
+Main.java:26: error: local variables referenced from a lambda expression must be final or effectively final
+                    printSub(writer, prevDept, subTotal, grandTotal);
+                                               ^
+Main.java:26: error: local variables referenced from a lambda expression must be final or effectively final
+                    printSub(writer, prevDept, subTotal, grandTotal);
+                                                         ^
+Main.java:27: error: local variables referenced from a lambda expression must be final or effectively final
+                    subTotal = BigDecimal.ZERO;
+                    ^
+Main.java:30: error: local variables referenced from a lambda expression must be final or effectively final
+                prevDept = dept;
+                ^
+Main.java:31: error: local variables referenced from a lambda expression must be final or effectively final
+                subTotal = subTotal.add(amount);
+                           ^
+Main.java:31: error: local variables referenced from a lambda expression must be final or effectively final
+                subTotal = subTotal.add(amount);
+                ^
+Main.java:32: error: local variables referenced from a lambda expression must be final or effectively final
+                grandTotal = grandTotal.add(amount);
+                             ^
+Main.java:32: error: local variables referenced from a lambda expression must be final or effectively final
+                grandTotal = grandTotal.add(amount);
+                ^
+12 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

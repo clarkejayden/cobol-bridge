@@ -1,0 +1,10 @@
+The Java program does not compile. javac reported:
+```
+Main.java:37: error: cannot find symbol
+        boolean knownState = rateTable.stream()
+                                      ^
+  symbol:   method stream()
+  location: variable rateTable of type String[][]
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

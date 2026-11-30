@@ -1,0 +1,6 @@
+The Java program uses floating point, which cannot represent COBOL decimals exactly. Change exactly these lines:
+- line 56: floating-point literal: benefits = BigDecimal.valueOf(45.50);
+  fix: write the constant as new BigDecimal("45.50")
+- line 58: floating-point literal: benefits = BigDecimal.valueOf(12.25);
+  fix: write the constant as new BigDecimal("12.25")
+Keep every other line as it is, and return the complete corrected program in one ```java block.

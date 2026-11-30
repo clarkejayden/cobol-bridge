@@ -1,0 +1,11 @@
+The Java program failed at run time for this input record:
+```
+0000000000
+```
+```
+exit code 1
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: arraycopy: last source index 6 out of bounds for char[1]
+	at java.base/java.lang.System.arraycopy(Native Method)
+	at Main.main(Main.java:28)
+```
+Fix it and return the complete corrected program in one ```java block.

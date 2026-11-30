@@ -1,0 +1,10 @@
+The Java program failed at run time for this input:
+```
+file INFILE (0 records):
+(empty file)
+```
+```
+exit code 1
+
+```
+Fix it and return the complete corrected program in one ```java block.

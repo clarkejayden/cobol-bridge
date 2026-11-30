@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:27: error: no suitable constructor found for BigDecimal(BigDecimal)
+        System.out.print(new BigDecimal(inAValue).scale() > 0 ? "." + new BigDecimal(inAValue).stripTrailingZeros().toPlainString().substring(2) : "");
+                         ^
+    constructor BigDecimal.BigDecimal(char[]) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to char[])
+    constructor BigDecimal.BigDecimal(String) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to String)
+    constructor BigDecimal.BigDecimal(double) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to double)
+    constructor BigDecimal.BigDecimal(BigInteger) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to BigInteger)
+    constructor BigDecimal.BigDecimal(int) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to int)
+    constructor BigDecimal.BigDecimal(long) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to long)
+Main.java:27: error: no suitable constructor found for BigDecimal(BigDecimal)
+        System.out.print(new BigDecimal(inAValue).scale() > 0 ? "." + new BigDecimal(inAValue).stripTrailingZeros().toPlainString().substring(2) : "");
+                                                                      ^
+    constructor BigDecimal.BigDecimal(char[]) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to char[])
+    constructor BigDecimal.BigDecimal(String) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to String)
+    constructor BigDecimal.BigDecimal(double) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to double)
+    constructor BigDecimal.BigDecimal(BigInteger) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to BigInteger)
+    constructor BigDecimal.BigDecimal(int) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to int)
+    constructor BigDecimal.BigDecimal(long) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to long)
+Main.java:30: error: no suitable constructor found for BigDecimal(BigDecimal)
+        System.out.print(new BigDecimal(inBValue).scale() > 0 ? "." + new BigDecimal(inBValue).stripTrailingZeros().toPlainString().substring(2) : "");
+                         ^
+    constructor BigDecimal.BigDecimal(char[]) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to char[])
+    constructor BigDecimal.BigDecimal(String) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to String)
+    constructor BigDecimal.BigDecimal(double) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to double)
+    constructor BigDecimal.BigDecimal(BigInteger) is not applicable
+... (22 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

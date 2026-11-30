@@ -1,0 +1,12 @@
+The Java program does not compile. javac reported:
+```
+Main.java:33: error: incompatible types: RoundingMode cannot be converted to MathContext
+        BigDecimal wsRound = wsTrunc.round(RoundingMode.HALF_UP);
+                                                       ^
+Main.java:37: error: incompatible types: RoundingMode cannot be converted to MathContext
+        BigDecimal wsDivR = wsDivT.round(RoundingMode.HALF_UP);
+                                                     ^
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+2 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

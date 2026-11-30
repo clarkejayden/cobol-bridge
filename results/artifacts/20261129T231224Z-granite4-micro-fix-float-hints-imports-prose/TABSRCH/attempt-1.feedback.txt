@@ -1,0 +1,14 @@
+The Java program does not compile. javac reported:
+```
+Main.java:23: error: incompatible types: BigDecimal[] cannot be converted to BigDecimal[][]
+        java.math.BigDecimal[][] table = new java.math.BigDecimal[tableData.length];
+                                         ^
+Main.java:31: error: incompatible types: BigDecimal cannot be converted to BigDecimal[]
+                table[i] = new java.math.BigDecimal(tableData[i][1]);
+                           ^
+Main.java:32: error: incompatible types: BigDecimal[] cannot be converted to BigDecimal
+                outRate = table[i];
+                               ^
+3 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

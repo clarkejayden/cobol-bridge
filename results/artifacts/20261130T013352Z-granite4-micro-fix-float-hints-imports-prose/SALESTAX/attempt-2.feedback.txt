@@ -1,0 +1,45 @@
+The Java program does not compile. javac reported:
+```
+Main.java:33: error: illegal start of expression
+                {"CA", "7.25"},
+                ^
+Main.java:33: error: not a statement
+                {"CA", "7.25"},
+                 ^
+Main.java:33: error: ';' expected
+                {"CA", "7.25"},
+                     ^
+Main.java:33: error: illegal start of expression
+                {"CA", "7.25"},
+                              ^
+Main.java:34: error: not a statement
+                {"NY", "4.00"},
+                 ^
+Main.java:34: error: ';' expected
+                {"NY", "4.00"},
+                     ^
+Main.java:34: error: illegal start of expression
+                {"NY", "4.00"},
+                              ^
+Main.java:35: error: not a statement
+                {"TX", "6.25"},
+                 ^
+Main.java:35: error: ';' expected
+                {"TX", "6.25"},
+                     ^
+Main.java:35: error: illegal start of expression
+                {"TX", "6.25"},
+                              ^
+Main.java:36: error: not a statement
+                {"WA", "6.50"},
+                 ^
+Main.java:36: error: ';' expected
+                {"WA", "6.50"},
+                     ^
+Main.java:36: error: illegal start of expression
+                {"WA", "6.50"},
+                              ^
+Main.java:37: error: not a statement
+... (18 more lines)
+```
+Fix every error and return the complete corrected program in one ```java block.

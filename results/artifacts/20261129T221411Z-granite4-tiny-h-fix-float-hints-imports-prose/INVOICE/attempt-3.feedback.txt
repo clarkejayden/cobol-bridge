@@ -1,0 +1,4 @@
+The Java program uses floating point, which cannot represent COBOL decimals exactly. Change exactly these lines:
+- line 50: floating-point literal: System.out.print(price / 100.0 + "." + (price % 100 < 10 ? "0" + (price % 100) : price % 100) + " = ");
+  fix: write the constant as new BigDecimal("100.0")
+Keep every other line as it is, and return the complete corrected program in one ```java block.

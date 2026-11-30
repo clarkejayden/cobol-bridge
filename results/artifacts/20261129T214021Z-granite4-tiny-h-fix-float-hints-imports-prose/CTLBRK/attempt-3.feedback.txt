@@ -1,0 +1,10 @@
+The Java program does not compile. javac reported:
+```
+Main.java:20: error: for-each not applicable to expression type
+            for (String line : stream) {
+                               ^
+  required: array or java.lang.Iterable
+  found:    Stream<String>
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

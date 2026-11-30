@@ -1,0 +1,15 @@
+The Java program does not compile. javac reported:
+```
+Main.java:52: error: bad operand types for binary operator '*'
+            cost = baseCosts[zoneIndex] * BigDecimal.ONE.add(inWeight.multiply(new BigDecimal("0.4")));
+                                        ^
+  first type:  BigDecimal
+  second type: BigDecimal
+Main.java:54: error: bad operand types for binary operator '*'
+            cost = baseCosts[zoneIndex] * BigDecimal.ONE.add(inWeight.multiply(new BigDecimal("0.65")));
+                                        ^
+  first type:  BigDecimal
+  second type: BigDecimal
+2 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

@@ -1,0 +1,15 @@
+The Java program does not compile. javac reported:
+```
+Main.java:11: error: incompatible types: no instance(s) of type variable(s) A exist so that A[] conforms to String
+                .toArray(String[]::new);
+                        ^
+  where A is a type-variable:
+    A extends Object declared in method <A>toArray(IntFunction<A[]>)
+Main.java:12: error: cannot find symbol
+        while (line.length < 30) {
+                   ^
+  symbol:   variable length
+  location: variable line of type String
+2 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

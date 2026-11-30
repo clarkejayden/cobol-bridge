@@ -1,0 +1,39 @@
+The Java program does not compile. javac reported:
+```
+Main.java:22: error: incompatible types: char[] cannot be converted to String
+        int inNInt = Integer.parseInt(inN);
+                                      ^
+Main.java:24: error: no suitable constructor found for BigDecimal(BigDecimal)
+        BigDecimal outAmt = new BigDecimal(inAmtBd);
+                            ^
+    constructor BigDecimal.BigDecimal(char[]) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to char[])
+    constructor BigDecimal.BigDecimal(String) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to String)
+    constructor BigDecimal.BigDecimal(double) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to double)
+    constructor BigDecimal.BigDecimal(BigInteger) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to BigInteger)
+    constructor BigDecimal.BigDecimal(int) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to int)
+    constructor BigDecimal.BigDecimal(long) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to long)
+Main.java:33: error: no suitable constructor found for BigDecimal(BigDecimal)
+        BigDecimal outStarsBd = new BigDecimal(inAmtBd);
+                                ^
+    constructor BigDecimal.BigDecimal(char[]) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to char[])
+    constructor BigDecimal.BigDecimal(String) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to String)
+    constructor BigDecimal.BigDecimal(double) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to double)
+    constructor BigDecimal.BigDecimal(BigInteger) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to BigInteger)
+    constructor BigDecimal.BigDecimal(int) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to int)
+    constructor BigDecimal.BigDecimal(long) is not applicable
+      (argument mismatch; BigDecimal cannot be converted to long)
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+3 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

@@ -1,0 +1,27 @@
+The Java program compiled but its output differs from COBOL on 20 of 33 test inputs. For this input record:
+```
+007369973USDUSD
+```
+the difference is (lines starting '-' are the COBOL output, '+' are yours):
+```diff
+--- expected (COBOL)
++++ actual (Java)
+@@ -1,8 +1,8 @@
+-FROM      73,699.73 USD
+-TO        73,699.73 USD
+-RATE   1.0000 USD PER USD
+-  100 x         736
+-   50 x           1
+-   20 x           2
+-    5 x           1
+-    1 x           4
++FROM 73699.0000 USD
++TO   73699.0000 USD
++RATE 1.0000 USD PER USD
++  100 x 736
++  50 x 1
++  20 x 2
++  5 x 1
++  1 x 4
+```
+Find the cause, fix it, and return the complete corrected program in one ```java block.

@@ -1,0 +1,15 @@
+The Java program does not compile. javac reported:
+```
+Main.java:57: error: no suitable constructor found for FileWriter(Path)
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(outFile))) {
+                                                        ^
+    constructor FileWriter.FileWriter(String) is not applicable
+      (argument mismatch; Path cannot be converted to String)
+    constructor FileWriter.FileWriter(File) is not applicable
+      (argument mismatch; Path cannot be converted to File)
+    constructor FileWriter.FileWriter(FileDescriptor) is not applicable
+      (argument mismatch; Path cannot be converted to FileDescriptor)
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

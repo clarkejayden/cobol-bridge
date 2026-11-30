@@ -1,0 +1,6 @@
+The Java program uses floating point, which cannot represent COBOL decimals exactly. Change exactly these lines:
+- line 46: floating-point literal: wsCost = baseRate.multiply(BigDecimal.valueOf(1.5)).add(weightRate.multiply(BigDecimal.valueOf(0.4)));
+  fix: write the constant as new BigDecimal("1.5"), new BigDecimal("0.4")
+- line 48: floating-point literal: wsCost = baseRate.multiply(BigDecimal.valueOf(2)).add(weightRate.multiply(BigDecimal.valueOf(0.65)));
+  fix: write the constant as new BigDecimal("0.65")
+Keep every other line as it is, and return the complete corrected program in one ```java block.
