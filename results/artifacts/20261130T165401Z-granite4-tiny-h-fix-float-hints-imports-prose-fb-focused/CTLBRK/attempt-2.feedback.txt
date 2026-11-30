@@ -1,0 +1,15 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 28 test inputs and differs on 28.
+
+Fix this one problem first. It appears in 28 of the 28 failing inputs: a line missing or extra.
+
+For this input (record lines as they appear in each file):
+```
+file INFILE (0 records):
+(empty file)
+```
+Output line 1: COBOL prints this line and your program leaves it out (lines starting '-' are COBOL's, '+' yours):
+```diff
+-GRAND              0.00
+```
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

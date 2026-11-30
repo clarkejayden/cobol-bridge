@@ -1,0 +1,18 @@
+The Java program compiled and ran. Its output matches COBOL on 5 of 23 test inputs and differs on 18.
+
+Fix this one problem first. It appears in 17 of the 18 failing inputs: a wrong numeric value.
+
+For this input:
+```
+00000000100001001
+```
+Output line 2: COBOL and your program print this line differently (lines starting '-' are COBOL's, '+' yours):
+```diff
+-    1          0.00          0.01          0.00
++    1 0.00083333333333333333             1             1
+```
+COBOL prints columns 7-19 of this line from OUT-INT PIC ZZ,ZZZ,ZZ9.99 (13 characters); the first wrong character is in column 7.
+
+These inputs already match COBOL exactly: max, random-1, random-8, random-9, random-17. Keep what makes them work.
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

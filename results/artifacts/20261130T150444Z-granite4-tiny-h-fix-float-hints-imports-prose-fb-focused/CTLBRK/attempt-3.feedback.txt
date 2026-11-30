@@ -1,0 +1,17 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 28 test inputs and differs on 28.
+
+Fix this one problem first. It appears in 28 of the 28 failing inputs: the program crashes.
+
+For this input (record lines as they appear in each file):
+```
+file INFILE (0 records):
+(empty file)
+```
+The program stops with an exception:
+```
+exit code 1
+Exception in thread "main" java.lang.NullPointerException: Cannot invoke "String.equals(Object)" because "<local5>" is null
+	at Main.main(Main.java:19)
+```
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

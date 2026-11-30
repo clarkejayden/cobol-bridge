@@ -1,0 +1,18 @@
+The Java program compiled and ran. Its output matches COBOL on 2 of 28 test inputs and differs on 26.
+
+Fix this one problem first. It appears in 18 of the 26 failing inputs: the right characters with the wrong spacing or field width.
+
+For this input:
+```
+ T-W  F441000776
+```
+Output line 1: COBOL and your program print this line differently (lines starting '-' are COBOL's, '+' yours):
+```diff
+-EMPLOYEE   T-W    STATUS F
++EMPLOYEE T-W  STATUS F
+```
+It is in the literal "EMPLOYEE  ", columns 1-10 of the COBOL line.
+
+These inputs already match COBOL exactly: max, min. Keep what makes them work.
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

@@ -1,0 +1,16 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 14 test inputs and differs on 14.
+
+Fix this one problem first. It appears in 14 of the 14 failing inputs: wrong text (a different message, or a different branch taken).
+
+For this input:
+```
+                              
+```
+Output line 1: COBOL and your program print this line differently (lines starting '-' are COBOL's, '+' yours):
+```diff
+-A [        ]
++
+```
+It is in the literal "A [", columns 1-3 of the COBOL line.
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

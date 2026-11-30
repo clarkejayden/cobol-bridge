@@ -1,0 +1,26 @@
+The Java program does not compile. javac reported:
+```
+Main.java:44: error: incompatible types: String cannot be converted to BigDecimal
+        outMinus = decimalFormat.format(outMinus);
+                                       ^
+Main.java:45: error: incompatible types: String cannot be converted to BigDecimal
+        outPlus = decimalFormat.format(outPlus);
+                                      ^
+Main.java:46: error: incompatible types: String cannot be converted to BigDecimal
+        outTrail = decimalFormat.format(outTrail);
+                                       ^
+Main.java:47: error: incompatible types: String cannot be converted to BigDecimal
+        outCR = decimalFormat.format(outCR);
+                                    ^
+Main.java:48: error: incompatible types: String cannot be converted to BigDecimal
+        outDB = decimalFormat.format(outDB);
+                                    ^
+Main.java:49: error: incompatible types: String cannot be converted to BigDecimal
+        outFloat = decimalFormat.format(outFloat);
+                                       ^
+Main.java:50: error: incompatible types: String cannot be converted to BigDecimal
+        outCurr = decimalFormat.format(outCurr);
+                                      ^
+7 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

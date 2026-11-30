@@ -1,0 +1,18 @@
+The Java program compiled and ran. Its output matches COBOL on 1 of 41 test inputs and differs on 40.
+
+Fix this one problem first. It appears in 38 of the 40 failing inputs: leading zeros or a sign printed differently.
+
+For this input:
+```
+            000000 
+```
+Output line 1: COBOL and your program print this line differently (lines starting '-' are COBOL's, '+' yours):
+```diff
+-             SCORE 000 GRADE F REMARK LOW ATTENDANCE
++ SCORE 0 GRADE F REMARK LOW ATTENDANCE
+```
+COBOL prints columns 1-12 of this line from IN-NAME PIC X(12) (12 characters); the first wrong character is in column 2.
+
+These inputs already match COBOL exactly: max. Keep what makes them work.
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

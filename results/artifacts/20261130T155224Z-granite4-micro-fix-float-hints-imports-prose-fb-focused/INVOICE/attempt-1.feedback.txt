@@ -1,0 +1,8 @@
+The Java program uses floating point, which cannot represent COBOL decimals exactly. Change exactly these lines:
+- line 45: floating-point literal: wsDiscPct = BigDecimal.valueOf(0.15);
+  fix: write the constant as new BigDecimal("0.15")
+- line 48: floating-point literal: wsDiscPct = BigDecimal.valueOf(0.25);
+  fix: write the constant as new BigDecimal("0.25")
+- line 56: floating-point literal: wsTax = (wsGross.subtract(wsDiscount)).multiply(BigDecimal.valueOf(0.0825)).setScale(2, RoundingMode.HALF_UP);
+  fix: write the constant as new BigDecimal("0.0825")
+Keep every other line as it is, and return the complete corrected program in one ```java block.

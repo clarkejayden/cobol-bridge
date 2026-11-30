@@ -1,0 +1,8 @@
+The Java program does not compile. javac reported:
+```
+Main.java:61: error: incompatible types: possible lossy conversion from long to int
+        int decimalPlaces = pic.chars().filter(ch -> ch == '9').count();
+                                                                     ^
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

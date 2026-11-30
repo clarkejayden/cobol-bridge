@@ -1,0 +1,10 @@
+The Java program does not compile. javac reported:
+```
+Main.java:48: error: cannot find symbol
+        String formattedFee = wsFee.setScale(3, RoundingMode.HALF_UP).toPlainString().rightAdjusted(3);
+                                                                                     ^
+  symbol:   method rightAdjusted(int)
+  location: class String
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

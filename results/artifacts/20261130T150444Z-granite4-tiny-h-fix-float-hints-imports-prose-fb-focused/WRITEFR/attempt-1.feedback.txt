@@ -1,0 +1,17 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 24 test inputs and differs on 24.
+
+Fix this one problem first. It appears in 24 of the 24 failing inputs: the right characters with the wrong spacing or field width.
+
+For this input (record lines as they appear in each file):
+```
+file INFILE (0 records):
+(empty file)
+```
+Output line 1: COBOL and your program print this line differently (lines starting '-' are COBOL's, '+' yours):
+```diff
+-WRITTEN      0
++WRITTEN 0
+```
+COBOL prints columns 9-14 of this line from OUT-COUNT PIC ZZ,ZZ9 (6 characters); the first wrong character is in column 9.
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

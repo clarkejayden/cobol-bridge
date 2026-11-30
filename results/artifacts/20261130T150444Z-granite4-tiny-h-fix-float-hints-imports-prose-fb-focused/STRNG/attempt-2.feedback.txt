@@ -1,0 +1,14 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 24 test inputs and differs on 24.
+
+Fix this one problem first. It appears in 22 of the 24 failing inputs: a line missing or extra.
+
+For this input:
+```
+                      
+```
+Output line 2: COBOL prints this line and your program leaves it out (lines starting '-' are COBOL's, '+' yours):
+```diff
+-NEXT 03
+```
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

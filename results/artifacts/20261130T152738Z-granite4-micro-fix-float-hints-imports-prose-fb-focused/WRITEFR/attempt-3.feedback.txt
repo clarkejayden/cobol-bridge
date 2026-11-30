@@ -1,0 +1,20 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 24 test inputs and differs on 24.
+
+Fix this one problem first. It appears in 23 of the 24 failing inputs: the program crashes.
+
+For this input (record lines as they appear in each file):
+```
+file INFILE (1 records):
+    00000000
+```
+The program stops with an exception:
+```
+exit code 1
+Exception in thread "main" java.lang.NumberFormatException: Character   is neither a decimal digit number, decimal point, nor "e" notation exponential mark.
+	at java.base/java.math.BigDecimal.<init>(BigDecimal.java:608)
+	at java.base/java.math.BigDecimal.<init>(BigDecimal.java:497)
+	at java.base/java.math.BigDecimal.<init>(BigDecimal.java:903)
+	at Main.main(Main.java:36)
+```
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

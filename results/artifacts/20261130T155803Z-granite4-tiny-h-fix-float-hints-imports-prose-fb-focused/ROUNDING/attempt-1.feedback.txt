@@ -1,0 +1,17 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 24 test inputs and differs on 24.
+
+Fix this one problem first. It appears in 18 of the 24 failing inputs: the program crashes.
+
+For this input:
+```
+0000000000
+```
+The program stops with an exception:
+```
+exit code 1
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: arraycopy: last source index 6 out of bounds for char[1]
+	at java.base/java.lang.System.arraycopy(Native Method)
+	at Main.main(Main.java:28)
+```
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

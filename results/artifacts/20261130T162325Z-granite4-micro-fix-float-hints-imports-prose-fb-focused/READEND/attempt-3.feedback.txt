@@ -1,0 +1,14 @@
+The Java program does not compile. javac reported:
+```
+Main.java:24: error: '{' expected
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(inputFile))));
+                                                                                                               ^
+Main.java:25: error: ';' expected
+             BufferedWriter writer = new BufferedWriter(new FileWriter(outputFile))) {
+                                                                                   ^
+Main.java:58: error: reached end of file while parsing
+}
+ ^
+3 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

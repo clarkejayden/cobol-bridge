@@ -1,0 +1,18 @@
+The Java program does not compile. javac reported:
+```
+Main.java:32: error: incompatible types: possible lossy conversion from long to int
+        int count = Files.lines(outFile).count();
+                                              ^
+Main.java:33: error: cannot find symbol
+        outWriter.write("WRITTEN " + count);
+        ^
+  symbol:   variable outWriter
+  location: class Main
+Main.java:34: error: cannot find symbol
+        outWriter.newLine();
+        ^
+  symbol:   variable outWriter
+  location: class Main
+3 errors
+```
+Fix every error and return the complete corrected program in one ```java block.

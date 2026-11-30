@@ -1,0 +1,16 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 14 test inputs and differs on 14.
+
+Fix this one problem first. It appears in 10 of the 14 failing inputs: wrong text (a different message, or a different branch taken).
+
+For this input:
+```
+ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
+```
+Output line 2: COBOL and your program print this line differently (lines starting '-' are COBOL's, '+' yours):
+```diff
+-B [        ]
++B [        ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ]
+```
+COBOL prints columns 4-11 of this line from WS-B PIC X(8) (8 characters); the first wrong character is in column 12.
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

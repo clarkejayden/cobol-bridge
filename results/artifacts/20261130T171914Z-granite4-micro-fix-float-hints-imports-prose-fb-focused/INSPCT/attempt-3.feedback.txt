@@ -1,0 +1,16 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 13 test inputs and differs on 13.
+
+Fix this one problem first. It appears in 12 of the 13 failing inputs: leading zeros or a sign printed differently.
+
+For this input:
+```
+                    
+```
+Output line 1: COBOL and your program print this line differently (lines starting '-' are COBOL's, '+' yours):
+```diff
+-A COUNT 00
++A COUNT 0
+```
+COBOL prints columns 9-10 of this line from WS-COUNT-A PIC 99 (2 characters); the first wrong character is in column 10.
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

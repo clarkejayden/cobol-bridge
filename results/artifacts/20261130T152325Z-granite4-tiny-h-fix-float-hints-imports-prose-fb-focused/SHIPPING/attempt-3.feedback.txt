@@ -1,0 +1,16 @@
+The Java program compiled and ran. Its output matches COBOL on 7 of 37 test inputs and differs on 30.
+
+Fix this one problem first. It appears in 18 of the 30 failing inputs: a line missing or extra.
+
+For this input:
+```
+Z30005REH         Y
+```
+Output line 2: COBOL prints this line and your program leaves it out (lines starting '-' are COBOL's, '+' yours):
+```diff
+-COST       $2.40
+```
+
+These inputs already match COBOL exactly: zeros, unit, random-4, random-9, random-11, random-17, random-20. Keep what makes them work.
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

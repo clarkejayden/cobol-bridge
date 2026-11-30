@@ -1,0 +1,7 @@
+This COBOL program is a simplified shipping label generator. It takes an input record containing the destination zone (IN-ZONE), parcel weight (IN-WEIGHT), city (IN-CITY), and a flag indicating if the parcel is express (IN-EXPRESS). The program looks up shipping rates based on the destination zone and calculates the shipping cost and delivery time.
+
+The input record is defined in the WORKING-STORAGE SECTION with fields for zone, weight, city, and express flag. The shipping rates are stored in the WS-ZONES table, which is redefined from the WS-ZONE-DATA table. Each zone has a base rate and delivery days.
+
+The program first checks if the parcel is too heavy (over 70 kg) and rejects it if so. It then searches for the destination zone in the WS-ZONES table. If the zone is not found, it displays an error message and stops. If the zone is found, it moves the delivery days to WS-DAYS and calculates the shipping cost based on the weight band and zone base rate. Express parcels have their cost doubled, and if the delivery days are more than one, the cost is reduced by one day.
+
+The program then builds a label line by concatenating the city, destination zone, and " / " between them. The shipping cost and delivery days are moved to output fields. Finally, it displays the label, shipping cost, and delivery days. If there are any leading zeros in the city name, it displays a warning message.

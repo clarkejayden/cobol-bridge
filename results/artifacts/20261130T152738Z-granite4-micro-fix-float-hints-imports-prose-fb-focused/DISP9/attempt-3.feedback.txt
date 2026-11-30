@@ -1,0 +1,16 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 23 test inputs and differs on 23.
+
+Fix this one problem first. It appears in 23 of the 23 failing inputs: the program crashes.
+
+For this input:
+```
+000000000
+```
+The program stops with an exception:
+```
+exit code 1
+Error: Could not find or load main class Main
+Caused by: java.lang.ClassNotFoundException: Main
+```
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

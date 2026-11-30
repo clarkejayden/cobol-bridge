@@ -1,0 +1,8 @@
+The Java program does not compile. javac reported:
+```
+Main.java:32: error: incompatible types: possible lossy conversion from long to int
+        int count = Files.lines(outFile).count();
+                                              ^
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

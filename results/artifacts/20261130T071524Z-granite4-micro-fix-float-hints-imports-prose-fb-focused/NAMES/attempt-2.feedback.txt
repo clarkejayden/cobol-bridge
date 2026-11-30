@@ -1,0 +1,8 @@
+The Java program does not compile. javac reported:
+```
+Main.java:38: error: <identifier> expected
+        String styledWsFull = wsFull.replaceAll("(?i)[AEIOU]", (java.util.regex.MatchResult) -> {
+                                                                ^
+1 error
+```
+Fix every error and return the complete corrected program in one ```java block.

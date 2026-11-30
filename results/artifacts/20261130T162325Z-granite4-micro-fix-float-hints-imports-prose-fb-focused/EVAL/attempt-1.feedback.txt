@@ -1,0 +1,16 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 28 test inputs and differs on 28.
+
+Fix this one problem first. It appears in 25 of the 28 failing inputs: the right characters with the wrong spacing or field width.
+
+For this input:
+```
+000 
+```
+Output line 1: COBOL and your program print this line differently (lines starting '-' are COBOL's, '+' yours):
+```diff
+-FEE   0
++FEE 0
+```
+COBOL prints columns 5-7 of this line from OUT-FEE PIC ZZ9 (3 characters); the first wrong character is in column 5.
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

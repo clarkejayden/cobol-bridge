@@ -1,0 +1,19 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 24 test inputs and differs on 24.
+
+Fix this one problem first. It appears in 24 of the 24 failing inputs: the program crashes.
+
+For this input:
+```
+00000000    
+```
+The program stops with an exception:
+```
+exit code 1
+Exception in thread "main" java.lang.NumberFormatException: For input string: "    "
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Integer.parseInt(Integer.java:648)
+	at java.base/java.lang.Integer.parseInt(Integer.java:778)
+	at Main.main(Main.java:24)
+```
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

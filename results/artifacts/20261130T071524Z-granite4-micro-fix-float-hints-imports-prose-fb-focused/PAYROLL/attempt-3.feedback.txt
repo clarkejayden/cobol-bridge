@@ -1,0 +1,16 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 28 test inputs and differs on 28.
+
+Fix this one problem first. It appears in 18 of the 28 failing inputs: wrong text (a different message, or a different branch taken).
+
+For this input:
+```
+ T-W  F441000776
+```
+Output line 1: COBOL and your program print this line differently (lines starting '-' are COBOL's, '+' yours):
+```diff
+-EMPLOYEE   T-W    STATUS F
++INVALID INPUT LINE
+```
+It is in the literal "EMPLOYEE  ", columns 1-10 of the COBOL line.
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

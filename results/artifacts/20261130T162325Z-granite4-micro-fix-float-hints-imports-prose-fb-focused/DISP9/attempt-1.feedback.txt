@@ -1,0 +1,16 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 23 test inputs and differs on 23.
+
+Fix this one problem first. It appears in 23 of the 23 failing inputs: the right digits with the decimal point, scale or digit grouping wrong.
+
+For this input:
+```
+000000000
+```
+Output line 2: COBOL and your program print this line differently (lines starting '-' are COBOL's, '+' yours):
+```diff
+-PRICE 000.00
++PRICE 0
+```
+COBOL prints columns 7-12 of this line from IN-PRICE PIC 9(3)V99 (6 characters); the first wrong character is in column 8.
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.

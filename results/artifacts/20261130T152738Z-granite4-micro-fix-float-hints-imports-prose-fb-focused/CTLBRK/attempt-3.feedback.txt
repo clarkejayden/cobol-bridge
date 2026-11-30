@@ -1,0 +1,23 @@
+The Java program compiled and ran. Its output matches COBOL on 0 of 28 test inputs and differs on 28.
+
+Fix this one problem first. It appears in 28 of the 28 failing inputs: the program crashes.
+
+For this input (record lines as they appear in each file):
+```
+file INFILE (0 records):
+(empty file)
+```
+The program stops with an exception:
+```
+exit code 1
+Exception in thread "main" java.nio.file.FileAlreadyExistsException: INFILE
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:94)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:261)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380)
+	at java.base/java.nio.file.Files.createFile(Files.java:658)
+	at Main.main(Main.java:14)
+```
+
+Change only what this problem needs, and return the complete corrected program in one ```java block.
