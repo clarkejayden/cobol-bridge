@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from cobol_bridge.inputs.generator import generate_cases
+from cobol_bridge.inputs.layout import Layout, output_layouts
 from cobol_bridge.inputs.programio import ProgramIO, expand_copybooks, program_io
 from cobol_bridge.llm import prompts
 from cobol_bridge.llm.base import (
@@ -21,6 +22,7 @@ from cobol_bridge.llm.base import (
     Message,
 )
 from cobol_bridge.pipeline.fixes import FLOAT_HINTS
+from cobol_bridge.pipeline.focused import FOCUSED, FULL, focused_feedback
 from cobol_bridge.pipeline.verify import (
     Baseline,
     Stage,
@@ -53,6 +55,10 @@ class PipelineConfig:
     prompt_variant: str = "base"
     # Deterministic harness fixes (pipeline.fixes): "imports", "prose", "float-hints".
     fixes: tuple[str, ...] = ()
+    # How wrong output is reported in a repair (pipeline.focused): "full" shows the first
+    # failing case's diff; "focused" names the most common problem, its line, columns and
+    # COBOL field, and the cases that already match.
+    feedback: str = FULL
 
     def attempt_params(self, attempt: int) -> GenerationParams:
         """Sampling settings for one attempt (repairs differ only under "fresh")."""
@@ -100,6 +106,7 @@ class RunRecord:
     prompt_variant: str = "base"
     corpus: str = "corpus"  # the directory the program came from, e.g. corpus/batch
     fixes: list[str] = field(default_factory=list)  # harness fixes enabled for this run
+    feedback: str = FULL  # how wrong output was reported in repairs
     attempts: int = 0
     passed: bool = False
     passed_first_try: bool = False
@@ -141,7 +148,13 @@ def _failure_summary(vr: VerifyResult) -> str:
     return f"{bad.kind} on {vr.total - vr.passed}/{vr.total} cases (first: {bad.name})"
 
 
-def feedback_for(vr: VerifyResult, fixes: tuple[str, ...] = ()) -> str:
+def feedback_for(
+    vr: VerifyResult,
+    fixes: tuple[str, ...] = (),
+    feedback: str = FULL,
+    baseline: Baseline | None = None,
+    layouts: list[Layout] | None = None,
+) -> str:
     """The repair prompt for a failed verification."""
     if vr.stage is Stage.NO_CODE:
         return prompts.repair_no_code()
@@ -153,6 +166,8 @@ def feedback_for(vr: VerifyResult, fixes: tuple[str, ...] = ()) -> str:
         return prompts.repair_compile(vr.compile_errors)
     bad = vr.first_failure()
     assert bad is not None, "feedback requested for a passing translation"
+    if feedback == FOCUSED and baseline is not None:
+        return focused_feedback(vr, baseline, layouts or [])
     if bad.kind == "mismatch":
         return prompts.repair_mismatch(bad.shown, bad.detail, vr.passed, vr.total, bad.has_files)
     return prompts.repair_runtime(bad.shown, bad.detail, bad.has_files)
@@ -206,6 +221,7 @@ def translate_program(
         ),
         prompt_variant=cfg.prompt_variant,
         fixes=sorted(cfg.fixes),
+        feedback=cfg.feedback,
         source_sha256=_sha(full.encode()),
     )
     art = _Artifacts(cfg.artifacts_dir / program if cfg.artifacts_dir else None)
@@ -217,6 +233,7 @@ def translate_program(
     )
     outputs = tuple(spec.assign for spec in io.outputs)
     baseline = cobol_baseline(full, cases, tc, outputs)
+    layouts = output_layouts(full) if cfg.feedback == FOCUSED else []
     rec.cases_dropped = len(baseline.dropped)
     rec.cases_generated = len(baseline.cases)
     log(f"{program}: {len(baseline.cases)} test cases ({len(baseline.dropped)} dropped)")
@@ -276,7 +293,9 @@ def translate_program(
             art.write("Main.java", java or "")
             break
         feedback = (
-            prompts.repair_aborted(resp.aborted) if resp.aborted else feedback_for(vr, cfg.fixes)
+            prompts.repair_aborted(resp.aborted)
+            if resp.aborted
+            else feedback_for(vr, cfg.fixes, cfg.feedback, baseline, layouts)
         )
         art.write(f"attempt-{attempt}.feedback.txt", feedback)
         previous = java

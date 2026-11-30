@@ -14,6 +14,7 @@ from cobol_bridge.llm.base import GenerationParams, LLMError
 from cobol_bridge.llm.ollama import OllamaProvider
 from cobol_bridge.llm.prompts import PROMPT_VARIANTS
 from cobol_bridge.pipeline.fixes import FIXES, IMPORTS, PROSE
+from cobol_bridge.pipeline.focused import FEEDBACK, FULL
 from cobol_bridge.pipeline.loop import PipelineConfig, RunRecord, translate_program
 from cobol_bridge.report.diagnose import (
     AttemptDiagnosis,
@@ -27,6 +28,7 @@ from cobol_bridge.report.fixcheck import FixOutcome, check_record
 from cobol_bridge.report.fixcheck import render as render_fixcheck
 from cobol_bridge.report.render import (
     corpus_of,
+    feedback_of,
     fixes_of,
     render_html,
     render_markdown,
@@ -72,6 +74,13 @@ FixOpt = Annotated[
         help="Harness fix to enable (repeatable): imports, prose, float-hints.",
     ),
 ]
+FeedbackOpt = Annotated[
+    str,
+    typer.Option(
+        help="How wrong output is reported in repairs: full (first case's diff) or focused "
+        "(the most common problem, its line, columns and COBOL field)."
+    ),
+]
 VariantOpt = Annotated[
     str,
     typer.Option(
@@ -84,11 +93,15 @@ def _echo(msg: str) -> None:
     typer.echo(msg, err=True)
 
 
-def _run_id(model: str, variant: str = "base", fixes: tuple[str, ...] = ()) -> str:
+def _run_id(
+    model: str, variant: str = "base", fixes: tuple[str, ...] = (), feedback: str = FULL
+) -> str:
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     suffix = "" if variant == "base" else f"-{variant}"
     if fixes:
         suffix += "-fix-" + "-".join(fixes)
+    if feedback != FULL:
+        suffix += f"-fb-{feedback}"
     return f"{stamp}-{re.sub(r'[^A-Za-z0-9.]+', '-', model)}{suffix}"
 
 
@@ -133,7 +146,11 @@ def _config(
     repair_temperature: float,
     prompt_variant: str,
     fixes: tuple[str, ...] = (),
+    feedback: str = FULL,
 ) -> PipelineConfig:
+    if feedback not in FEEDBACK:
+        _echo(f"error: --feedback must be one of {', '.join(FEEDBACK)}")
+        raise typer.Exit(2)
     unknown = [f for f in fixes if f not in FIXES]
     if unknown:
         _echo(f"error: unknown --fix {', '.join(unknown)}; choose from {', '.join(FIXES)}")
@@ -154,6 +171,7 @@ def _config(
         params=GenerationParams(temperature=temperature, seed=seed, num_ctx=num_ctx),
         artifacts_dir=artifacts,
         fixes=fixes,
+        feedback=feedback,
     )
 
 
@@ -187,12 +205,13 @@ def translate(
     repair_temperature: RepairTempOpt = 0.4,
     prompt_variant: VariantOpt = "base",
     fix: FixOpt = None,
+    feedback: FeedbackOpt = FULL,
     results: ResultsOpt = DEFAULT_RESULTS,
 ) -> None:
     """Explain, translate, verify and repair one COBOL program."""
     provider, tc, versions = _setup(model)
     fixes = tuple(sorted(set(fix or [])))
-    run_id = _run_id(model, prompt_variant, fixes)
+    run_id = _run_id(model, prompt_variant, fixes, feedback)
     artifacts = results.parent / "artifacts" / run_id
     cfg = _config(
         max_attempts,
@@ -206,6 +225,7 @@ def translate(
         repair_temperature,
         prompt_variant,
         fixes,
+        feedback,
     )
     rec = translate_program(program, provider, tc, cfg, run_id=run_id, log=_echo)
     rec.corpus = _corpus_name(program.parent)
@@ -233,6 +253,7 @@ def evaluate(
     repair_temperature: RepairTempOpt = 0.4,
     prompt_variant: VariantOpt = "base",
     fix: FixOpt = None,
+    feedback: FeedbackOpt = FULL,
     results: ResultsOpt = DEFAULT_RESULTS,
 ) -> None:
     """Run the full loop on every .cbl program in a directory."""
@@ -242,7 +263,7 @@ def evaluate(
         raise typer.Exit(2)
     provider, tc, versions = _setup(model)
     fixes = tuple(sorted(set(fix or [])))
-    run_id = _run_id(model, prompt_variant, fixes)
+    run_id = _run_id(model, prompt_variant, fixes, feedback)
     commit = _git_commit()
     cfg = _config(
         max_attempts,
@@ -256,6 +277,7 @@ def evaluate(
         repair_temperature,
         prompt_variant,
         fixes,
+        feedback,
     )
     _echo(f"run {run_id}: {len(programs)} programs, model {model}")
     records: list[dict[str, Any]] = []
@@ -344,6 +366,7 @@ def diagnose(
         list[str] | None,
         typer.Option("--fix", help="Only runs with exactly these harness fixes (repeatable)."),
     ] = None,
+    feedback: Annotated[str, typer.Option(help="Repair feedback to include.")] = FULL,
     run_id: Annotated[
         list[str] | None, typer.Option(help="Only these runs (repeatable); default: all.")
     ] = None,
@@ -363,6 +386,7 @@ def diagnose(
         and (r.get("prompt_variant") or "base") == variant
         and r.get("repair_strategy", "replay") == strategy
         and fixes_of(r) == wanted
+        and feedback_of(r) == feedback
         and (not run_id or r["run_id"] in run_id)
     ]
     if not records:
@@ -390,10 +414,13 @@ def diagnose(
         _echo(f"{r['run_id']} {r['program']}: {len(fresh)} attempts re-run")
     runs = len({r["run_id"] for r in records})
     config = f"{variant} prompt" + (f", fixes: {wanted.replace('+', ', ')}" if wanted else "")
+    config += f", {feedback} feedback" if feedback != FULL else ""
     title = f"Every error: {corpus}, {config}, {runs} runs"
     markdown = render(diagnoses, title)
-    name = f"{corpus.split('/')[-1]}-{variant}" + (
-        f"-fix-{wanted.replace('+', '-')}" if wanted else ""
+    name = (
+        f"{corpus.split('/')[-1]}-{variant}"
+        + (f"-fix-{wanted.replace('+', '-')}" if wanted else "")
+        + (f"-fb-{feedback}" if feedback != FULL else "")
     )
     target = out or results.parent / f"diagnosis-{name}.md"
     target.write_text(markdown, encoding="utf-8")

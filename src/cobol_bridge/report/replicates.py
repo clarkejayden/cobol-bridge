@@ -14,7 +14,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from cobol_bridge.report.render import RunSummary, config_key, generated_cases, summarise
+from cobol_bridge.report.render import (
+    ConfigKey,
+    RunSummary,
+    config_key,
+    generated_cases,
+    summarise,
+)
 
 Record = dict[str, Any]
 
@@ -35,7 +41,7 @@ def group_replicates(records: Iterable[Record], artifacts: Path | None = None) -
     for r in records:
         by_run[r["run_id"]].append(r)
     generated = generated_cases(records)
-    groups: dict[tuple[str, str, str, str], dict[int, str]] = defaultdict(dict)
+    groups: dict[ConfigKey, dict[int, str]] = defaultdict(dict)
     for rid, recs in by_run.items():
         if {r["program"] for r in recs} != programs:
             continue  # an interrupted or partial run

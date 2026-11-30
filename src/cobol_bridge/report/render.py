@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 Record = dict[str, Any]
+ConfigKey = tuple[str, str, str, str, str]  # model, repair, prompt, fixes, feedback
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,7 @@ class RunSummary:
     repair_strategy: str
     prompt_variant: str
     fixes: str  # enabled harness fixes joined with "+", "" for none
+    feedback: str  # how wrong output is reported in repairs: "full" or "focused"
     programs: int
     passed_first_try: int
     passed: int
@@ -51,6 +53,8 @@ class RunSummary:
         extra = "" if self.prompt_variant == "base" else f", {self.prompt_variant} prompt"
         if self.fixes:
             extra += f", fixes: {self.fixes.replace('+', ', ')}"
+        if self.feedback != "full":
+            extra += f", {self.feedback} feedback"
         return f"{self.repair_strategy} repair{extra}"
 
 
@@ -67,9 +71,14 @@ def fixes_of(r: Record) -> str:
     return "+".join(sorted(r.get("fixes") or []))
 
 
-def config_key(r: Record) -> tuple[str, str, str, str]:
-    """What makes two runs the same configuration: model, repair, prompt, fixes."""
-    return r["model"], _strategy(r), _variant(r), fixes_of(r)
+def feedback_of(r: Record) -> str:
+    """How a record's run reported wrong output in repairs; runs before step 3 are "full"."""
+    return str(r.get("feedback") or "full")
+
+
+def config_key(r: Record) -> ConfigKey:
+    """What makes two runs the same configuration: model, repair, prompt, fixes, feedback."""
+    return r["model"], _strategy(r), _variant(r), fixes_of(r), feedback_of(r)
 
 
 def corpus_of(r: Record) -> str:
@@ -134,6 +143,7 @@ def summarise(
         repair_strategy=_strategy(records[0]),
         prompt_variant=_variant(records[0]),
         fixes=fixes_of(records[0]),
+        feedback=feedback_of(records[0]),
         programs=n,
         passed_first_try=sum(bool(r["passed_first_try"]) for r in records),
         passed=sum(bool(r["passed"]) for r in records),
@@ -163,7 +173,7 @@ def select_runs(
     if run_ids:
         chosen = [rid for rid in run_ids if rid in by_run]
     else:
-        latest: dict[tuple[str, str, str, str], str] = {}
+        latest: dict[ConfigKey, str] = {}
         for rid, recs in by_run.items():
             key = config_key(recs[0])
             if rid > latest.get(key, ""):
